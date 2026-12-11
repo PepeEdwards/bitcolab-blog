@@ -2,13 +2,14 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Crea juegos en BitOS</title>
-<meta name="claude:search" content="Wiki en español para aprender a programar juegos en la consola BitOS, para niños de 12 a 15 años. Explica paso a paso un explorador por pantallas, un juego de plataformas y una carrera, con todas las funciones del motor, ejemplos de código y soluciones a errores. Tiene menú lateral, buscador e imágenes de pixel art.">
+<title>BitOS, sistema operativo para ESP32</title>
+<meta name="description" content="BitOS es un sistema operativo para placas ESP32-S3 que se programa con scripts cortos de Python. Cómo funciona, cómo dibuja espvector, cómo hace juegos gamebit, qué funciones existen y qué librerías se pueden importar.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Jersey+10&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1433);--ink:light-dark(#14213f,#eaf0ff);--sky:light-dark(#44ccee,#112266);
---soft:light-dark(#e4f7fc,#16245a);--line:light-dark(#b9e3ee,#2a3c80);--link:light-dark(#1a56bd,#6fdcf5);--hot:#ffdd33;--title:light-dark(#112266,#fff)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0930);--ink:light-dark(#1a1840,#e9e8ff);--sky:light-dark(#dcd9ff,#2c2575);
+--soft:light-dark(#f0efff,#1a1650);--line:light-dark(#d6d3f5,#37318a);--link:light-dark(#4030c8,#5ce6ff);--hot:#ffd000;--title:light-dark(#1b1172,#fff)}
+[hidden]{display:none!important}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:20px}
@@ -19,17 +20,19 @@ h1{font-size:clamp(44px,6vw,60px);margin:0 0 18px}
 h2{font-size:38px;margin:46px 0 12px}
 h3{font-size:19px;font-weight:800;margin:34px 0 6px;line-height:1.3;overflow-wrap:anywhere}
 img{max-width:100%;image-rendering:pixelated;vertical-align:middle}
-#hero{background:var(--sky);overflow:hidden}
-#hero .in{max-width:1180px;margin:auto;padding:clamp(28px,5vw,56px) 20px 0}
-#hero h1{font-size:clamp(56px,9vw,92px);margin:0}
-#hero p{max-width:34em;margin:12px 0 22px;font-size:19px;color:var(--title)}
-#hero a{display:inline-block;background:var(--hot);color:#112266;font-weight:800;padding:12px 24px;text-decoration:none;border-radius:6px;box-shadow:0 4px 0 #b98a00}
-#hero .level{height:240px;background:url(img/stompy-strip.png) 0 100%/1920px 240px repeat-x;image-rendering:pixelated}
-@media(prefers-reduced-motion:no-preference){#hero .level{animation:go 70s linear infinite}@keyframes go{to{background-position:-1920px 100%}}}
+#hero{background:#07023f url(img/cielo.png) 50% 100%/cover;image-rendering:pixelated;color:#fff}
+#hero .in{max-width:1180px;margin:auto;padding:clamp(36px,6vw,72px) 20px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;min-height:440px}
+#hero h1{font-size:clamp(72px,12vw,132px);line-height:.9;margin:0;color:#fff}
+#hero p{max-width:30em;margin:16px 0 24px;font-size:20px;text-shadow:0 1px 8px #07023f}
+#hero a{display:inline-block;background:var(--hot);color:#16145a;font-weight:800;padding:12px 22px;margin:0 10px 12px 0;text-decoration:none;border-radius:6px}
+#hero a+a{background:#16145a;color:#fff}
+#hero img{align-self:end;width:clamp(120px,20vw,195px)}
 .wrap{max-width:1180px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding:32px 20px 70px}
-nav{position:sticky;top:20px;align-self:start}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow-y:auto;scrollbar-width:thin;padding:20px 4px}
 .brand{font-size:34px;display:block;text-decoration:none;margin-bottom:12px}
-nav .page{display:block;padding:9px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:700}
+nav b{display:block;margin:18px 12px 4px;font-size:14px;color:var(--link)}
+nav .page{display:block;padding:6px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:700}
+nav summary{display:none;font-weight:800;padding:10px 12px;border-radius:6px;background:var(--soft);cursor:pointer}
 nav .page:hover{background:var(--soft)}
 nav .page[aria-current]{background:var(--sky);color:var(--title)}
 #q{width:100%;font:16px Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-bottom:10px}
@@ -49,27 +52,1823 @@ code{font:.9em/1.5 ui-monospace,Consolas,monospace;background:var(--soft);paddin
 .code button{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border:0;border-radius:6px;background:#2b3a80;color:#fff;font:700 14px Nunito,sans-serif;cursor:pointer}
 .k,.kn,.ow,.kc{color:#ff8fb8}.s,.s1,.s2{color:#ffc27a}.si{color:#ffdd33}.mi,.mf{color:#ffdd33}.c1{color:#a3b1dc}.nf{color:#7ff0c0}.bi{color:#6fdcf5}.up{color:#b7a4ff}
 .next{display:inline-block;margin-top:44px;font-weight:800;padding:12px 20px;background:var(--soft);border-radius:6px;text-decoration:none}
-#inicio>h1,#inicio>h1+p{display:none}
-#inicio table,#inicio tbody{display:block}#inicio thead{display:none}
-#inicio tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
-#inicio td{display:block;border:0;padding:0 0 8px}
-#inicio td:nth-child(2){font-weight:800;font-size:19px}
-#inicio td img{width:100%;border-radius:8px}
+#inicio>h1{display:none}#inicio h2:first-of-type{margin-top:30px}
+.cards,.cards tbody{display:block}.cards thead{display:none}
+.cards tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.cards td{display:block;border:0;padding:0 0 8px}
+.cards td:nth-child(2){font-weight:800;font-size:19px}
+.cards td img{width:100%;border-radius:8px}
+.layers,.flow{list-style:none;padding:0;margin:20px 0;max-width:none}
+.layers li{max-width:none;padding:14px 18px;margin-bottom:4px;background:var(--soft);border-radius:6px}
+.layers li:first-child{background:var(--hot);color:#16145a}.layers li:last-child{background:#16145a;color:#fff}
+.layers b,.flow b{display:block;font-size:18px}
+.flow{display:flex;flex-wrap:wrap;gap:8px 26px}
+.flow li{position:relative;flex:1 1 130px;max-width:none;background:var(--soft);border-radius:6px;padding:12px 14px;font-size:15px;line-height:1.4}
+.flow li+li::before{content:"→";position:absolute;left:-22px;top:50%;translate:0 -50%;font-weight:800;color:var(--link)}
+#pixels{margin:20px 0;max-width:640px;background:#100c3c;color:#fff;border-radius:8px;padding:16px}
+#pixels canvas{display:block;width:100%;touch-action:none;cursor:crosshair;border-radius:4px}
+#pixels button{min-height:44px;padding:0 14px;margin:0 6px 10px 0;border:0;border-radius:6px;background:#2c2575;color:#fff;font:700 16px Nunito,sans-serif;cursor:pointer}
+#pixels button[aria-pressed=true]{background:var(--hot);color:#16145a}
+#pixels p{margin:12px 0 0}#pixels code{background:none;color:#5ce6ff;padding:0}
 :focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 footer{border-top:1px solid var(--line);padding:20px;text-align:center;font-size:15px}
-@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:20px}nav{position:static}.pages{display:flex;overflow-x:auto;gap:4px}nav .page{flex:none}}
-@media(max-width:600px){#inicio tbody{grid-template-columns:minmax(0,1fr)}main table{font-size:15px}}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:12px}nav{position:static;max-height:none;padding:0}nav .brand{display:none}nav summary{display:block}}
+@media(max-width:600px){.cards tbody{grid-template-columns:minmax(0,1fr)}main table{font-size:15px}#hero .in{min-height:0;padding-bottom:20px}#hero img{width:80px}.flow{flex-direction:column}.flow li+li{margin-top:14px}.flow li+li::before{content:"↓";left:50%;top:-14px}}
 </style>
 </head>
 <body>
-<header id="hero"><div class="in"><h1>Crea tus juegos</h1><p>Aprende a programar un explorador, un juego de saltos y una carrera en tu consola BitOS.</p><a href="#start">Hacer mi primer juego</a></div><div class="level" role="img" aria-label="Un nivel de Stompy"></div></header>
+<header id="hero"><div class="in"><div><h1>BitOS</h1><p>Un sistema operativo para el ESP32-S3. Tú escribes programas cortos en Python y él se encarga de la pantalla, los botones y el sonido.</p><a href="#sistema">Cómo funciona</a><a href="#programa">Escribir un programa</a></div><img src="img/perro.png" alt="Un perro astronauta, la mascota de BitOS"></div></header>
 <div class="wrap">
-<nav aria-label="Páginas"><a class="brand" href="#inicio">BitOS</a><input id="q" type="search" placeholder="Buscar" aria-label="Buscar en la wiki"><div id="found" aria-live="polite"></div><div class="pages"><a class="page" href="#inicio">Inicio</a><a class="page" href="#start">Tu primer juego</a><a class="page" href="#ideas">Las ideas</a><a class="page" href="#wonder">Wonder</a><a class="page" href="#stompy">Stompy</a><a class="page" href="#racer">Racer</a><a class="page" href="#functions">Todas las funciones</a><a class="page" href="#help">Si algo falla</a></div></nav>
+<nav aria-label="Páginas"><a class="brand" href="#inicio">BitOS</a><input id="q" type="search" placeholder="Buscar" aria-label="Buscar en la wiki"><div id="found" aria-live="polite"></div><details class="pages" open><summary>Páginas</summary><b>El sistema</b><a class="page" href="#inicio">Qué es BitOS</a><a class="page" href="#sistema">Cómo funciona</a><a class="page" href="#programa">Tu primer programa</a><b>Programar</b><a class="page" href="#espvector">Dibujar: espvector</a><a class="page" href="#gamebit">Juegos: gamebit</a><a class="page" href="#bitsound">Sonido: bitsound</a><a class="page" href="#controles">Controles y pantallas</a><a class="page" href="#librerias">Librerías</a><a class="page" href="#funciones">Todas las funciones</a><b>Desarrollar</b><a class="page" href="#ampliar">Ampliar BitOS</a><b>Crear un juego</b><a class="page" href="#juegos">Tres juegos</a><a class="page" href="#start">Tu primer juego</a><a class="page" href="#ideas">Las ideas</a><a class="page" href="#wonder">Wonder</a><a class="page" href="#stompy">Stompy</a><a class="page" href="#racer">Racer</a><a class="page" href="#functions">Funciones de juegos</a><a class="page" href="#help">Si algo falla</a></details></nav>
 <main><section id="inicio">
+<h1>BitOS</h1>
+<p>BitOS es un <strong>sistema operativo para placas con ESP32-S3</strong>. Convierte un chip con pantalla y botones en una consola que
+se programa con scripts cortos de Python, sin instalar nada y sin conocer el hardware.</p>
+<h2 id="inicio-para-que-existe">Para qué existe</h2>
+<p>Programar un ESP32 desde cero obliga a resolver mucho antes de ver un punto en la pantalla: pines, buses, memoria,
+tiempos. BitOS resuelve esa parte una sola vez, para que tú escribas solo lo que quieres que pase.</p>
+<p>Sigue dos reglas:</p>
+<ol>
+<li><strong>Aprovechar el hardware.</strong> Lo pesado (píxeles, sprites, sonido) está escrito en C y corre rápido.</li>
+<li><strong>Que el lenguaje sea amigable.</strong> Tú escribes Python simple: funciones cortas, números y nombres claros.</li>
+</ol>
+<p>Este es un programa completo. Dibuja un punto que se mueve con la palanca:</p>
+<div class="code"><pre><code><span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">60</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span>
+    <span class="n">sx</span><span class="p">,</span> <span class="n">sy</span> <span class="o">=</span> <span class="bi">stick</span><span class="p">()</span>
+    <span class="n">x</span> <span class="o">+=</span> <span class="n">sx</span> <span class="o">//</span> <span class="mi">25</span>
+    <span class="n">y</span> <span class="o">+=</span> <span class="n">sy</span> <span class="o">//</span> <span class="mi">25</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">circf</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">6</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
+</code></pre></div><p>No hay <code>import</code>, ni pines, ni configuración de pantalla. BitOS ya hizo todo eso.</p>
+<h2 id="inicio-que-trae">Qué trae</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Qué hace</th>
+<th>Dónde se explica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>BitOS</strong></td>
+<td>Enciende la consola, abre programas y los cierra si fallan</td>
+<td><a href="#sistema">Cómo funciona</a></td>
+</tr>
+<tr>
+<td><strong>espvector</strong></td>
+<td>Dibuja formas, textos e imágenes</td>
+<td><a href="#espvector">Dibujar</a></td>
+</tr>
+<tr>
+<td><strong>gamebit</strong></td>
+<td>Sprites, mapas y choques: el motor de juegos</td>
+<td><a href="#gamebit">Juegos</a></td>
+</tr>
+<tr>
+<td><strong>bitsound</strong></td>
+<td>Notas, efectos y música</td>
+<td><a href="#bitsound">Sonido</a></td>
+</tr>
+<tr>
+<td><strong>CodeLab</strong></td>
+<td>Editores de código, dibujos, mapas y sonido, en la misma consola</td>
+<td><a href="#programa">Tu primer programa</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="inicio-que-puede-hacer-hoy">Qué puede hacer hoy</h2>
+<ul>
+<li>Corre en dos placas: la <strong>Bit-0 V1</strong>, hecha para este proyecto, y la <strong>ES3C28P</strong>, una placa comercial.</li>
+<li>Los juegos van a 59 imágenes por segundo en la Bit-0 V1 y a 35 en la ES3C28P.</li>
+<li>Si un programa falla, muestra el archivo, la línea y una explicación, y la consola sigue funcionando.</li>
+</ul>
+<p>Todavía no tiene: conexión WiFi integrada, lectura de microSD, ni guardar datos de cada programa.</p>
+<h2 id="inicio-por-donde-empezar">Por dónde empezar</h2>
+<ul>
+<li><strong>Quiero entender el sistema:</strong> <a href="#sistema">Cómo funciona</a>.</li>
+<li><strong>Quiero programar:</strong> <a href="#programa">Tu primer programa</a>.</li>
+<li><strong>Busco una función:</strong> <a href="#funciones">Todas las funciones</a> y <a href="#librerias">Librerías</a>.</li>
+<li><strong>Quiero mejorar BitOS:</strong> <a href="#ampliar">Ampliar BitOS</a>.</li>
+<li><strong>Quiero hacer un juego:</strong> <a href="#start">Tu primer juego</a>, paso a paso.</li>
+</ul>
+</section>
+<section id="sistema">
+<h1>Cómo funciona</h1>
+<p>BitOS está hecho de capas, como un edificio. Cada piso usa solo lo que tiene debajo, y tu programa vive en el último.</p>
+<h2 id="sistema-las-capas">Las capas</h2>
+<ul class="layers">
+<li><b>Tu programa</b> Un script de Python que dice qué dibujar y qué hacer</li>
+<li><b>BitOS</b> Pantalla principal, menús, ajustes, CodeLab y las funciones que usas</li>
+<li><b>Motores</b> espvector dibuja, gamebit hace juegos, bitsound suena</li>
+<li><b>Controladores</b> Hablan con cada pieza: pantalla, botones, parlante, reloj</li>
+<li><b>MicroPython y ESP-IDF</b> El Python para chips pequeños y las herramientas del fabricante</li>
+<li><b>ESP32-S3</b> El chip: dos núcleos, 16 MB de almacenamiento y 8 MB de memoria extra</li>
+</ul>
+<p>Gracias a esto, tu programa dice <code>circf(80, 60, 20, RED)</code> y funciona igual en dos placas con pantallas distintas. Nunca
+nombra un pin.</p>
+<h3 id="sistema-por-que-hay-dos-lenguajes">Por qué hay dos lenguajes</h3>
+<p>Python es fácil de leer, pero lento para pintar miles de píxeles. C es rápido, pero difícil. BitOS usa cada uno donde
+conviene: <strong>Python decide qué pasa y C lo hace</strong>. Cuando llamas a <code>cls(NAVY)</code>, una línea de Python pone a trabajar un
+código en C que pinta los 19 200 píxeles de la pantalla de juegos.</p>
+<h2 id="sistema-que-pasa-al-encender">Qué pasa al encender</h2>
+<ol>
+<li><strong>Energía.</strong> Cada parte de la placa recibe su voltaje.</li>
+<li><strong>Placa.</strong> BitOS averigua en cuál está corriendo y carga su perfil: qué pantalla tiene, dónde están los botones.</li>
+<li><strong>Pantalla.</strong> Muestra el logo y recién entonces enciende la luz, para que no se vea ruido.</li>
+<li><strong>Controles, reloj y sonido.</strong></li>
+<li><strong>Pantalla principal.</strong> Desde ahí abres programas.</li>
+</ol>
+<h2 id="sistema-la-vida-de-un-programa">La vida de un programa</h2>
+<p>Cuando abres un programa, BitOS lee su <code>main.py</code>, le presta todas las funciones, lo corre y al final limpia lo que dejó.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Si pasa esto</th>
+<th>BitOS hace esto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aprietas MENU</td>
+<td>Pausa el programa y abre un menú para seguir o salir</td>
+</tr>
+<tr>
+<td>El programa falla</td>
+<td>Muestra el archivo, la línea y una pista, y vuelve a la pantalla principal</td>
+</tr>
+<tr>
+<td>El programa se queda pegado</td>
+<td>Mantén MENU dos segundos: lo cierra</td>
+</tr>
+<tr>
+<td>El programa termina</td>
+<td>Vuelve a la pantalla principal</td>
+</tr>
+</tbody>
+</table></div>
+<p>Un error tuyo no rompe la consola. Puedes probar sin miedo.</p>
+<p><img src="img/error.png" alt="La página de error" /></p>
+<h2 id="sistema-un-cuadro-lo-que-se-repite-sin-parar">Un cuadro: lo que se repite sin parar</h2>
+<p>Como en el cine, el movimiento es una fila de imágenes quietas. Cada imagen es un <strong>cuadro</strong> (en inglés, <em>frame</em>). En cada
+cuadro BitOS hace esto:</p>
+<ol class="flow">
+<li><b>Leer</b> Botones, palanca y pantalla táctil</li>
+<li><b>Atender</b> Batería, teclado, luces</li>
+<li><b>update()</b> Tu programa decide</li>
+<li><b>draw()</b> Tu programa dibuja</li>
+<li><b>Mostrar</b> La imagen va a la pantalla</li>
+</ol>
+<p>La Bit-0 V1 lo hace 59 veces por segundo, así que cada cuadro tiene unos 17 milésimos de segundo. Si tu programa tarda
+más, la imagen va más lenta.</p>
+<h3 id="sistema-dos-nucleos-a-la-vez">Dos núcleos a la vez</h3>
+<p>El ESP32-S3 tiene dos procesadores, y BitOS se los reparte:</p>
+<ul>
+<li><strong>Uno corre Python:</strong> tu programa y el sistema.</li>
+<li><strong>El otro envía la imagen y toca el sonido.</strong> Por eso la música no se corta aunque tu juego esté ocupado.</li>
+</ul>
+<p>Mientras un cuadro viaja a la pantalla, tu programa ya dibuja el siguiente.</p>
+<h2 id="sistema-palabras-que-vas-a-encontrar">Palabras que vas a encontrar</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Palabra</th>
+<th>Qué significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Firmware</strong></td>
+<td>El sistema grabado en la placa: BitOS completo</td>
+</tr>
+<tr>
+<td><strong>Script</strong> o <strong>app</strong></td>
+<td>Un programa tuyo: una carpeta con un <code>main.py</code></td>
+</tr>
+<tr>
+<td><strong>Núcleo</strong> o <em><strong>kernel</strong></em></td>
+<td>La parte de BitOS que arranca todo y cambia de un programa a otro</td>
+</tr>
+<tr>
+<td><strong>Controlador</strong> o <em><strong>driver</strong></em></td>
+<td>El código que sabe hablar con un chip en particular</td>
+</tr>
+<tr>
+<td><strong>Perfil de placa</strong></td>
+<td>La ficha de una placa: qué piezas tiene y en qué pines</td>
+</tr>
+</tbody>
+</table></div>
+<a class="next" href="#programa">Sigue: Tu primer programa</a></section>
+<section id="programa">
+<h1>Tu primer programa</h1>
+<p>Todo se puede hacer en la consola, con <strong>CodeLab</strong>. También puedes escribir en el computador y copiar.</p>
+<h2 id="programa-en-la-consola">En la consola</h2>
+<p>Abre <strong>CodeLab</strong>. Aparece un terminal. Escribe:</p>
+<div class="code"><pre><code>new hola
+edit
+</code></pre></div><p><code>new</code> crea un proyecto y <code>edit</code> abre su código. Bórralo y escribe esto:</p>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">"Hola!"</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
+</code></pre></div><p>Pulsa <strong>MENU</strong> y elige <strong>Run</strong>. Para volver al código, MENU y Salir.</p>
+<p><img src="img/ui-terminal.png" alt="El terminal de CodeLab" /></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Comando</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>new hola</code></td>
+<td>Crea un proyecto</td>
+</tr>
+<tr>
+<td><code>copy wonder Mi isla</code></td>
+<td>Crea un proyecto a partir de un ejemplo</td>
+</tr>
+<tr>
+<td><code>ls</code></td>
+<td>Lista los proyectos</td>
+</tr>
+<tr>
+<td><code>cd hola</code></td>
+<td>Entra a un proyecto</td>
+</tr>
+<tr>
+<td><code>edit</code></td>
+<td>Abre el editor de código</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td>Ejecuta el proyecto</td>
+</tr>
+<tr>
+<td><code>help</code></td>
+<td>Muestra todos los comandos</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="programa-las-tres-funciones">Las tres funciones</h2>
+<p>Un programa de BitOS puede tener tres funciones. Todas son opcionales:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Cuándo corre</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>init()</code></td>
+<td>Una vez, al comenzar</td>
+<td>Preparar</td>
+</tr>
+<tr>
+<td><code>update()</code></td>
+<td>En cada cuadro</td>
+<td>Decidir: moverse, contar, chocar</td>
+</tr>
+<tr>
+<td><code>draw()</code></td>
+<td>En cada cuadro, después</td>
+<td>Dibujar</td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><pre><code><span class="n">x</span> <span class="o">=</span> <span class="mi">80</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">():</span>
+    <span class="bi">note</span><span class="p">(</span><span class="s2">"C4"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">x</span>
+    <span class="k">if</span> <span class="bi">btn</span><span class="p">(</span><span class="up">RIGHT</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="bi">btn</span><span class="p">(</span><span class="up">LEFT</span><span class="p">):</span>
+        <span class="n">x</span> <span class="o">-=</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">BLACK</span><span class="p">)</span>
+    <span class="bi">rectf</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="mi">56</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="up">GREEN</span><span class="p">)</span>
+</code></pre></div><p><code>global x</code> avisa que la función va a <strong>cambiar</strong> la <code>x</code> de arriba. Sin esa línea, Python da un error.</p>
+<h2 id="programa-dos-tipos-de-pantalla">Dos tipos de pantalla</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>game</code></th>
+<th><code>ui</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tamaño</td>
+<td>160 × 120</td>
+<td>320 × 240</td>
+</tr>
+<tr>
+<td>Colores</td>
+<td>16 con nombre</td>
+<td>Miles</td>
+</tr>
+<tr>
+<td>Sirve para</td>
+<td>Juegos</td>
+<td>Menús, formularios, textos</td>
+</tr>
+</tbody>
+</table></div>
+<p>Se elige en un archivo <code>app.json</code>, junto al <code>main.py</code>. Si no lo pones, es <code>game</code>:</p>
+<div class="code"><pre><code>{&quot;name&quot;: &quot;Mi programa&quot;, &quot;mode&quot;: &quot;ui&quot;}
+</code></pre></div><h2 id="programa-desde-el-computador">Desde el computador</h2>
+<p>Con el código de BitOS en tu computador, una app es una carpeta en <code>fs/apps/</code>:</p>
+<div class="code"><pre><code>fs/apps/hola/
+  main.py      el programa
+  app.json     opcional: su nombre y su pantalla
+</code></pre></div><p><code>python tools/deploy.py</code> la copia a la consola. Aparece en <strong>Demos</strong>.</p>
+<a class="next" href="#espvector">Sigue: Dibujar: espvector</a></section>
+<section id="espvector">
+<h1>Dibujar: espvector</h1>
+<p><strong>espvector</strong> es el motor de dibujo de BitOS. Recibe órdenes como &quot;un círculo aquí, de este tamaño y color&quot; y las convierte
+en puntos de luz en la pantalla.</p>
+<h2 id="espvector-la-idea-describir-en-vez-de-pintar">La idea: describir en vez de pintar</h2>
+<p>Hay dos formas de guardar un dibujo:</p>
+<ul>
+<li><strong>Punto por punto</strong>, como una foto: hay que anotar el color de cada píxel.</li>
+<li><strong>Con vectores:</strong> se anota la <strong>forma</strong>. Un círculo son cuatro números: dónde está el centro (dos), el radio y el color.</li>
+</ul>
+<p>espvector trabaja de la segunda forma. Esta casa completa cabe en pocas líneas:</p>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">circf</span><span class="p">(</span><span class="mi">128</span><span class="p">,</span> <span class="mi">26</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
+    <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">96</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">24</span><span class="p">,</span> <span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">rectf</span><span class="p">(</span><span class="mi">45</span><span class="p">,</span> <span class="mi">56</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">42</span><span class="p">,</span> <span class="up">SAND</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">28</span><span class="p">):</span>
+        <span class="n">y</span> <span class="o">=</span> <span class="mi">30</span> <span class="o">+</span> <span class="n">i</span>
+        <span class="bi">line</span><span class="p">(</span><span class="mi">70</span> <span class="o">-</span> <span class="n">i</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">70</span> <span class="o">+</span> <span class="n">i</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="up">RED</span><span class="p">)</span>
+    <span class="bi">rectf</span><span class="p">(</span><span class="mi">52</span><span class="p">,</span> <span class="mi">64</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">rrectf</span><span class="p">(</span><span class="mi">72</span><span class="p">,</span> <span class="mi">70</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="mi">28</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="up">BROWN</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">"casa"</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="up">WHITE</span><span class="p">)</span>
+</code></pre></div><p><img src="img/casa.png" alt="Una casa dibujada con formas" /></p>
+<p>Para mover la casa basta cambiar números. Para agrandarla, también.</p>
+<p>Fíjate en el techo: no existe una función &quot;triángulo&quot;, así que son 28 líneas, cada una más larga que la anterior. Con
+pocas formas simples se arma cualquier cosa.</p>
+<h2 id="espvector-las-coordenadas">Las coordenadas</h2>
+<p>Cada punto tiene dos números: <code>x</code>, hacia la derecha, e <code>y</code>, hacia <strong>abajo</strong>. La esquina de arriba a la izquierda es
+<code>0, 0</code>. En la pantalla de juegos, el centro es <code>80, 60</code>.</p>
+<p>Las coordenadas son números <strong>enteros</strong>. Si una cuenta te da decimales, usa <code>int()</code>: <code>circf(int(x), 60, 5, RED)</code>.</p>
+<h2 id="espvector-las-formas">Las formas</h2>
+<p><img src="img/formas.png" alt="Las formas de espvector" /></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué dibuja</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cls(c)</code></td>
+<td>Toda la pantalla de un color</td>
+</tr>
+<tr>
+<td><code>pset(x, y, c)</code></td>
+<td>Un punto</td>
+</tr>
+<tr>
+<td><code>line(x0, y0, x1, y1, c)</code></td>
+<td>Una línea de un punto a otro</td>
+</tr>
+<tr>
+<td><code>rect(x, y, w, h, c)</code></td>
+<td>Un rectángulo: esquina, ancho, alto</td>
+</tr>
+<tr>
+<td><code>circ(x, y, r, c)</code></td>
+<td>Un círculo: centro y radio</td>
+</tr>
+<tr>
+<td><code>rrect(x, y, w, h, r, c)</code></td>
+<td>Un rectángulo con esquinas redondas de radio <code>r</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Con una <code>f</code> al final (de <em>filled</em>, relleno) la forma sale pintada: <code>rectf</code>, <code>circf</code> y <code>rrectf</code>.</p>
+<h2 id="espvector-de-la-forma-a-los-pixeles">De la forma a los píxeles</h2>
+<p>La pantalla es una cuadrícula, y ahí no existen las curvas: hay que elegir <strong>qué cuadritos encender</strong> para que parezca
+una. Ese paso se llama <em>rasterizar</em>, y es el trabajo de espvector. Pruébalo: arrastra sobre la cuadrícula.</p>
+<div id="pixels"></div>
+<p>Lo hace con dos operaciones, y todas las formas salen de ellas:</p>
+<ul>
+<li><strong>Pintar un punto</strong>, con cuidado de no salirse de la pantalla.</li>
+<li><strong>Pintar una fila</strong> de puntos seguidos. Es mucho más rápido que ir de a uno. Un círculo relleno son filas, una debajo de
+otra.</li>
+</ul>
+<h2 id="espvector-los-colores">Los colores</h2>
+<p><img src="img/colores.png" alt="Los 16 colores con su número" /></p>
+<p>En la pantalla <code>game</code> hay 16 colores, y se usan por su nombre:</p>
+<p><code>BLACK</code>, <code>WHITE</code>, <code>RED</code>, <code>ORANGE</code>, <code>YELLOW</code>, <code>GREEN</code>, <code>DARK_GREEN</code>, <code>SKY</code>, <code>BLUE</code>, <code>NAVY</code>, <code>PURPLE</code>, <code>PINK</code>, <code>BROWN</code>, <code>SAND</code>,
+<code>LIGHT_GREY</code> y <code>DARK_GREY</code>.</p>
+<p>Así cada píxel ocupa un solo byte, en vez de dos, y la imagen viaja más rápido.</p>
+<p><code>rgb(rojo, verde, azul)</code> mezcla un color propio, con números de 0 a 255. En la pantalla <code>ui</code> se ve tal cual; en <code>game</code>,
+BitOS usa el más parecido de los 16.</p>
+<h2 id="espvector-los-textos">Los textos</h2>
+<p><img src="img/letras.png" alt="Las letras de BitOS" /></p>
+<p><code>text(&quot;hola&quot;, x, y, WHITE)</code> escribe. <code>font(&quot;title&quot;)</code> elige la letra. La inicial, <code>&quot;mono&quot;</code>, no tiene tildes ni ñ: para
+escribir en español usa cualquiera de las otras.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text_center(s, y, c)</code></td>
+<td>Centrado en la pantalla</td>
+</tr>
+<tr>
+<td><code>text_box(s, x, y, w, c)</code></td>
+<td>Un párrafo que cabe en un ancho</td>
+</tr>
+<tr>
+<td><code>text_width(s)</code></td>
+<td>Saber cuánto mide antes de escribirlo</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="espvector-la-camara-y-el-recorte">La cámara y el recorte</h2>
+<ul>
+<li><strong><code>camera(x, y)</code></strong> mueve el punto de vista. Todo lo que dibujes después aparece corrido. Así se recorre un mundo más
+grande que la pantalla. <code>camera()</code> lo deja como antes.</li>
+<li><strong><code>clip(x, y, w, h)</code></strong> recorta: solo se dibuja dentro de ese rectángulo, como por una ventana. <code>clip()</code> lo quita.</li>
+</ul>
+<p><img src="img/camara.png" alt="Un paisaje visto por una ventana" /></p>
+<h2 id="espvector-como-llega-a-la-pantalla">Cómo llega a la pantalla</h2>
+<ol class="flow">
+<li><b>Tu orden</b> <code>circf(80, 60, 20, RED)</code></li>
+<li><b>espvector</b> Elige los píxeles</li>
+<li><b>Memoria</b> La imagen completa se arma ahí</li>
+<li><b>Envío</b> El segundo núcleo la manda</li>
+<li><b>Pantalla</b> La ves entera, de una vez</li>
+</ol>
+<p>Dibujas en una copia que nadie ve, y BitOS la muestra cuando está lista. Por eso no ves las formas aparecer una por una.</p>
+<p>En la pantalla <code>ui</code>, además, compara la imagen con la anterior y <strong>envía solo la parte que cambió</strong>.</p>
+<h2 id="espvector-un-cubo-en-3d">Un cubo en 3D</h2>
+<p>¿Y si los números de las líneas se calculan? Este cubo gira solo. Son 8 puntos y 12 líneas:</p>
+<div class="code"><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">math</span>
+
+<span class="n">POINTS</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">y</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">z</span> <span class="ow">in</span> <span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+<span class="p">]</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">on_screen</span><span class="p">(</span><span class="n">point</span><span class="p">,</span> <span class="n">turn</span><span class="p">):</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">point</span>
+    <span class="n">c</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">turn</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">math</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">turn</span><span class="p">)</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">x</span> <span class="o">*</span> <span class="n">c</span> <span class="o">-</span> <span class="n">z</span> <span class="o">*</span> <span class="n">s</span><span class="p">,</span> <span class="n">x</span> <span class="o">*</span> <span class="n">s</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">c</span>
+    <span class="n">y</span><span class="p">,</span> <span class="n">z</span> <span class="o">=</span> <span class="n">y</span> <span class="o">*</span> <span class="n">c</span> <span class="o">-</span> <span class="n">z</span> <span class="o">*</span> <span class="n">s</span><span class="p">,</span> <span class="n">y</span> <span class="o">*</span> <span class="n">s</span> <span class="o">+</span> <span class="n">z</span> <span class="o">*</span> <span class="n">c</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="mi">120</span> <span class="o">/</span> <span class="p">(</span><span class="n">z</span> <span class="o">+</span> <span class="mi">4</span><span class="p">)</span>  <span class="c1"># lejos, más chico</span>
+    <span class="n">sx</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mi">80</span> <span class="o">+</span> <span class="n">x</span> <span class="o">*</span> <span class="n">size</span><span class="p">)</span>
+    <span class="n">sy</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="mi">60</span> <span class="o">+</span> <span class="n">y</span> <span class="o">*</span> <span class="n">size</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">sx</span><span class="p">,</span> <span class="n">sy</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="n">dots</span> <span class="o">=</span> <span class="p">[</span><span class="n">on_screen</span><span class="p">(</span><span class="n">p</span><span class="p">,</span> <span class="bi">t</span><span class="p">())</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">POINTS</span><span class="p">]</span>
+    <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">8</span><span class="p">):</span>
+        <span class="k">for</span> <span class="n">b</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="n">a</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">a</span> <span class="o">^</span> <span class="n">b</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">4</span><span class="p">):</span>  <span class="c1"># vecinos</span>
+                <span class="n">x0</span><span class="p">,</span> <span class="n">y0</span> <span class="o">=</span> <span class="n">dots</span><span class="p">[</span><span class="n">a</span><span class="p">]</span>
+                <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span> <span class="o">=</span> <span class="n">dots</span><span class="p">[</span><span class="n">b</span><span class="p">]</span>
+                <span class="bi">line</span><span class="p">(</span><span class="n">x0</span><span class="p">,</span> <span class="n">y0</span><span class="p">,</span> <span class="n">x1</span><span class="p">,</span> <span class="n">y1</span><span class="p">,</span> <span class="up">SKY</span><span class="p">)</span>
+</code></pre></div><p><img src="img/cubo.png" alt="Un cubo hecho de líneas" /></p>
+<p><code>on_screen</code> hace dos cosas: gira cada punto y lo acerca al centro si está lejos. espvector solo ve líneas planas; el 3D
+está en las cuentas.</p>
+<h2 id="espvector-lo-que-espvector-no-hace">Lo que espvector no hace</h2>
+<ul>
+<li><strong>No suaviza bordes.</strong> Las diagonales se ven como escaleras, al estilo de las consolas antiguas.</li>
+<li><strong>No abre fotos JPG o PNG.</strong> Las imágenes se convierten antes, en el computador, y se dibujan con <code>image()</code>.</li>
+<li><strong>No abre archivos SVG.</strong> &quot;Vector&quot; aquí significa que las formas se describen con números.</li>
+</ul>
+<a class="next" href="#gamebit">Sigue: Juegos: gamebit</a></section>
+<section id="gamebit">
+<h1>Juegos: gamebit</h1>
+<p>El motor de juegos de BitOS tiene dos partes. <strong>gamebit</strong> hace el trabajo rápido: dibujar personajes y mapas. Encima hay un
+grupo de funciones en Python que saben de juegos: caminar, saltar, perseguir.</p>
+<h2 id="gamebit-las-piezas">Las piezas</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Qué es</th>
+<th>Función principal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Sprite</strong></td>
+<td>Un dibujo pequeño: un héroe, una moneda</td>
+<td><code>spr</code></td>
+</tr>
+<tr>
+<td><strong>Mapa</strong></td>
+<td>El mundo, armado con sprites como un piso de baldosas</td>
+<td><code>mapdraw</code></td>
+</tr>
+<tr>
+<td><strong>Actor</strong></td>
+<td>Algo que vive en el juego: tiene lugar, velocidad y dibujo</td>
+<td><code>actor</code>, <code>show</code></td>
+</tr>
+<tr>
+<td><strong>Cámara</strong></td>
+<td>Qué parte del mapa se ve</td>
+<td><code>camera_follow</code>, <code>camera_room</code></td>
+</tr>
+<tr>
+<td><strong>Escena</strong></td>
+<td>Una parte del juego: portada, juego, final</td>
+<td><code>scene</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gamebit-los-sprites">Los sprites</h2>
+<p>Un sprite mide <strong>8 × 8 píxeles</strong> y usa los 16 colores. El color 0 no se dibuja: es la parte transparente. Los dibujos más
+grandes ocupan varios sprites juntos.</p>
+<p>Todos viven en una <strong>hoja</strong> de 16 × 16 sprites. La pintas en el editor de dibujos, en CodeLab, y le pones nombre a cada
+uno. Con ese nombre lo usas:</p>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">spr</span><span class="p">(</span><span class="s2">"hero"</span><span class="p">,</span> <span class="mi">72</span><span class="p">,</span> <span class="mi">52</span><span class="p">)</span>
+</code></pre></div><p><img src="img/ui-pixel.png" alt="El editor de dibujos" /></p>
+<p>En <strong>MENU → Biblioteca de arte</strong> hay dibujos listos para copiar.</p>
+<h2 id="gamebit-el-mapa">El mapa</h2>
+<p>Guardar un mundo como una sola imagen gigante ocuparía mucha memoria. El mapa hace algo más astuto: es una grilla donde
+cada celda anota solo <strong>qué sprite va ahí</strong>. Un bosque de cien árboles usa un solo dibujo de árbol.</p>
+<p>El mapa tiene 128 × 64 celdas. La pantalla muestra 20 × 15, y <code>mapdraw()</code> dibuja solo las que se ven.</p>
+<p><img src="img/wonder-map.png" class="wide" alt="El mapa completo del juego Wonder" /></p>
+<p>El mapa no es solo un dibujo: el juego puede <strong>preguntarle</strong> cosas.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué pregunta o hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>walls(&quot;tree&quot;, &quot;water&quot;)</code></td>
+<td>Estos dibujos son paredes</td>
+</tr>
+<tr>
+<td><code>take(hero, &quot;coin&quot;)</code></td>
+<td>¿Toca una moneda? Sácala del mapa</td>
+</tr>
+<tr>
+<td><code>spawn(&quot;slime&quot;)</code></td>
+<td>Convierte los slimes del mapa en enemigos que se mueven</td>
+</tr>
+<tr>
+<td><code>mget(x, y)</code></td>
+<td>¿Qué hay en esta celda?</td>
+</tr>
+<tr>
+<td><code>mset(x, y, n)</code></td>
+<td>Cambia lo que hay</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gamebit-los-actores">Los actores</h2>
+<p>Un actor reúne en un nombre todo lo que se sabe de un personaje:</p>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"hero"</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"tree"</span><span class="p">,</span> <span class="s2">"autumn"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="bi">walk</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">mapdraw</span><span class="p">()</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+</code></pre></div><p><code>hero.x</code> y <code>hero.y</code> son su lugar. <code>walk</code> lo mueve con la palanca y choca con las paredes. <code>show</code> lo dibuja mirando hacia
+donde va.</p>
+<h2 id="gamebit-como-sabe-el-motor-que-dos-cosas-chocan">Cómo sabe el motor que dos cosas chocan</h2>
+<p>Imagina que cada personaje está dentro de una caja invisible. Si dos cajas se montan, hay choque. Es una cuenta muy
+rápida: solo compara bordes. Eso hacen <code>touching</code>, <code>take</code> y <code>stomp</code>.</p>
+<p>La caja es un poco más chica que el dibujo, para que un roce en la esquina no cuente como choque.</p>
+<h2 id="gamebit-funciones-para-cada-tipo-de-juego">Funciones para cada tipo de juego</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Si tu juego es…</th>
+<th>Usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Visto desde arriba</td>
+<td><code>walk</code>, <code>camera_room</code>, <code>chase</code></td>
+</tr>
+<tr>
+<td>De plataformas</td>
+<td><code>run_and_jump</code>, <code>stomp</code>, <code>camera_follow</code></td>
+</tr>
+<tr>
+<td>De carreras o naves</td>
+<td><code>steer</code>, <code>scroll_map</code>, <code>add_ahead</code>, <code>pass_by</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gamebit-las-escenas">Las escenas</h2>
+<p><code>scene(&quot;title&quot;)</code> hace que desde ahí corran <code>update_title()</code> y <code>draw_title()</code>. Así la portada, el juego y el final no se
+mezclan:</p>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">():</span>
+    <span class="bi">scene</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update_title</span><span class="p">():</span>
+    <span class="k">if</span> <span class="bi">btnp</span><span class="p">(</span><span class="up">A</span><span class="p">):</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">"play"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_title</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">"MI JUEGO"</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_play</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">BLACK</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">"jugando"</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+</code></pre></div><h2 id="gamebit-que-tan-rapido-es">Qué tan rápido es</h2>
+<p>En la ES3C28P, dibujar el mapa en toda la pantalla toma 2,6 milésimos de segundo, y 200 sprites, 4,3. En la Bit-0 V1 los
+tres juegos de ejemplo van a 59 cuadros por segundo.</p>
+<h2 id="gamebit-ahora-a-jugar">Ahora, a jugar</h2>
+<p>Hay tres juegos explicados paso a paso, desde cero:</p>
+<div class="scroll"><table class="cards">
+<thead>
+<tr>
+<th></th>
+<th>Juego</th>
+<th>Qué aprendes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="img/wonder-gate.png" alt="Wonder" /></td>
+<td><a href="#wonder">Wonder</a></td>
+<td>Un mundo visto desde arriba</td>
+</tr>
+<tr>
+<td><img src="img/stompy-title.png" alt="Stompy" /></td>
+<td><a href="#stompy">Stompy</a></td>
+<td>Saltar, juntar monedas, ganar poderes</td>
+</tr>
+<tr>
+<td><img src="img/racer.png" alt="Racer" /></td>
+<td><a href="#racer">Racer</a></td>
+<td>Un camino que no termina</td>
+</tr>
+</tbody>
+</table></div>
+<a class="next" href="#bitsound">Sigue: Sonido: bitsound</a></section>
+<section id="bitsound">
+<h1>Sonido: bitsound</h1>
+<p><strong>bitsound</strong> es un sintetizador: no reproduce grabaciones, <strong>fabrica</strong> el sonido con cuentas. Corre en el segundo núcleo
+del chip, así que no se corta aunque el juego esté ocupado.</p>
+<h2 id="bitsound-tocar-una-nota">Tocar una nota</h2>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">if</span> <span class="bi">btnp</span><span class="p">(</span><span class="up">A</span><span class="p">):</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">"C4"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bi">btnp</span><span class="p">(</span><span class="up">B</span><span class="p">):</span>
+        <span class="bi">instrument</span><span class="p">(</span><span class="s2">"bell"</span><span class="p">)</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">"E5"</span><span class="p">,</span> <span class="mi">500</span><span class="p">)</span>
+</code></pre></div><ul>
+<li>La letra es la nota: <code>C</code> es do, <code>D</code> re, <code>E</code> mi, <code>F</code> fa, <code>G</code> sol, <code>A</code> la y <code>B</code> si.</li>
+<li>El número es la altura: 2 es grave, 6 es agudo.</li>
+<li>Lo último, los milésimos de segundo que dura.</li>
+</ul>
+<p>Pueden sonar hasta 8 notas a la vez. Los instrumentos son <code>&quot;piano&quot;</code>, <code>&quot;organ&quot;</code>, <code>&quot;square&quot;</code>, <code>&quot;sine&quot;</code>, <code>&quot;saw&quot;</code>, <code>&quot;bell&quot;</code>,
+<code>&quot;triangle&quot;</code>, <code>&quot;pulse&quot;</code> y <code>&quot;noise&quot;</code>.</p>
+<h2 id="bitsound-efectos-y-musica">Efectos y música</h2>
+<p>En CodeLab hay un <strong>editor de sonido</strong>. Ahí haces hasta 64 efectos y 8 canciones, que se guardan con tu proyecto:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sfx(&quot;A1&quot;)</code></td>
+<td>Toca el efecto de la casilla A1</td>
+</tr>
+<tr>
+<td><code>music()</code></td>
+<td>Toca la primera canción, mientras el juego sigue</td>
+</tr>
+<tr>
+<td><code>music(&quot;Jefe&quot;)</code></td>
+<td>Toca la canción con ese nombre</td>
+</tr>
+<tr>
+<td><code>music(-1)</code></td>
+<td>La detiene</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bitsound-grabar-con-el-microfono">Grabar con el micrófono</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>record(5)</code></td>
+<td>Graba cinco segundos</td>
+</tr>
+<tr>
+<td><code>play_recorded()</code></td>
+<td>Reproduce la grabación</td>
+</tr>
+<tr>
+<td><code>mic_level()</code></td>
+<td>Cuánto ruido hay ahora, de 0 a 100</td>
+</tr>
+</tbody>
+</table></div>
+<p>Solo se guarda una grabación: la nueva borra la anterior.</p>
+<a class="next" href="#controles">Sigue: Controles y pantallas</a></section>
+<section id="controles">
+<h1>Controles y pantallas</h1>
+<p>Cómo saber qué hace la persona, y cómo mostrarle botones y menús.</p>
+<h2 id="controles-botones-y-palanca">Botones y palanca</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué contesta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>btn(A)</code></td>
+<td>¿Está apretado? Para moverse</td>
+</tr>
+<tr>
+<td><code>btnp(A)</code></td>
+<td>¿Se apretó <strong>justo ahora</strong>? Para saltar o elegir</td>
+</tr>
+<tr>
+<td><code>btnr(A)</code></td>
+<td>¿Se soltó justo ahora?</td>
+</tr>
+<tr>
+<td><code>stick()</code></td>
+<td>La palanca: dos números, de -100 a 100</td>
+</tr>
+<tr>
+<td><code>touch()</code></td>
+<td>Dónde está el dedo, o <code>None</code></td>
+</tr>
+<tr>
+<td><code>tap()</code></td>
+<td>Dónde tocó, solo en el momento de tocar</td>
+</tr>
+<tr>
+<td><code>key()</code></td>
+<td>La última tecla del teclado, o <code>None</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Los botones son <code>A</code>, <code>B</code>, <code>C</code> (apretar la palanca), <code>LEFT</code>, <code>RIGHT</code>, <code>UP</code> y <code>DOWN</code>. <strong>MENU</strong> es del sistema: siempre hay una
+salida.</p>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="n">sx</span><span class="p">,</span> <span class="n">sy</span> <span class="o">=</span> <span class="bi">stick</span><span class="p">()</span>
+    <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="o">=</span> <span class="mi">80</span> <span class="o">+</span> <span class="n">sx</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">60</span> <span class="o">+</span> <span class="n">sy</span> <span class="o">//</span> <span class="mi">2</span>
+    <span class="bi">circf</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
+    <span class="n">spot</span> <span class="o">=</span> <span class="bi">touch</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">spot</span><span class="p">:</span>
+        <span class="bi">circ</span><span class="p">(</span><span class="n">spot</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">spot</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="mi">12</span><span class="p">,</span> <span class="up">PINK</span><span class="p">)</span>
+</code></pre></div><h3 id="controles-no-todas-las-placas-tienen-lo-mismo">No todas las placas tienen lo mismo</h3>
+<p><code>has(&quot;touch&quot;)</code> contesta si la placa tiene esa pieza. Sirve también con <code>&quot;rfid&quot;</code>, <code>&quot;rtc&quot;</code> (reloj), <code>&quot;leds&quot;</code> y <code>&quot;keyboard&quot;</code>.</p>
+<h2 id="controles-botones-en-la-pantalla">Botones en la pantalla</h2>
+<p>Para un menú o un formulario hay controles listos. Cada uno es <strong>una función</strong>: la llamas en <code>draw()</code>, se dibuja y
+contesta qué pasó.</p>
+<div class="code"><pre><code><span class="n">size</span> <span class="o">=</span> <span class="mi">20</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">size</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="bi">theme</span><span class="p">(</span><span class="s2">"PAPER"</span><span class="p">))</span>
+    <span class="n">size</span> <span class="o">=</span> <span class="bi">slider</span><span class="p">(</span><span class="s2">"Tamaño"</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="mi">296</span><span class="p">,</span> <span class="n">size</span><span class="p">)</span>
+    <span class="bi">circf</span><span class="p">(</span><span class="mi">160</span><span class="p">,</span> <span class="mi">130</span><span class="p">,</span> <span class="n">size</span> <span class="o">//</span> <span class="mi">2</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bi">button</span><span class="p">(</span><span class="s2">"Salir"</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="mi">205</span><span class="p">):</span>
+        <span class="bi">home</span><span class="p">()</span>
+</code></pre></div><p><img src="img/app-colors.png" alt="Controles en pantalla" /></p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>button</code></td>
+<td>Un botón</td>
+</tr>
+<tr>
+<td><code>toggle</code></td>
+<td>Encendido o apagado</td>
+</tr>
+<tr>
+<td><code>slider</code></td>
+<td>Un número que se arrastra</td>
+</tr>
+<tr>
+<td><code>choice</code></td>
+<td>Una opción entre varias</td>
+</tr>
+<tr>
+<td><code>list_box</code></td>
+<td>Una lista</td>
+</tr>
+<tr>
+<td><code>progress</code></td>
+<td>Una barra que se llena</td>
+</tr>
+<tr>
+<td><code>message</code>, <code>confirm</code></td>
+<td>Un aviso, una pregunta de sí o no</td>
+</tr>
+<tr>
+<td><code>ask</code></td>
+<td>Pide escribir algo</td>
+</tr>
+</tbody>
+</table></div>
+<p>Funcionan con la palanca y con el dedo. Se ven mejor en la pantalla <code>ui</code>.</p>
+<h2 id="controles-pantallas-en-un-archivo">Pantallas en un archivo</h2>
+<p>Una pantalla también se puede <strong>describir</strong> en un archivo, sin código. Así están hechas las del propio BitOS:</p>
+<div class="code"><pre><code>{
+  &quot;title&quot;: &quot;Mezclador&quot;,
+  &quot;rows&quot;: [
+    {&quot;kind&quot;: &quot;slider&quot;, &quot;id&quot;: &quot;red&quot;, &quot;label&quot;: &quot;Rojo&quot;, &quot;hi&quot;: 255},
+    {&quot;kind&quot;: &quot;slider&quot;, &quot;id&quot;: &quot;green&quot;, &quot;label&quot;: &quot;Verde&quot;, &quot;hi&quot;: 255}
+  ]
+}
+</code></pre></div><p>El programa la abre con <code>screen_load</code> y la muestra con <code>screen_run</code>. Define <code>value(id)</code>, que dice cuánto vale cada control,
+y <code>act(id, nuevo)</code>, que recibe los cambios. La app de ejemplo <code>colors</code> está hecha así.</p>
+<a class="next" href="#librerias">Sigue: Librerías</a></section>
+<section id="librerias">
+<h1>Librerías que puedes importar</h1>
+<p>Una librería es código ya hecho. En BitOS hay cinco clases, de la más fácil a la más avanzada.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Clase</th>
+<th>¿Hay que importarla?</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Funciones de BitOS</td>
+<td>No, ya están</td>
+<td><code>circf(80, 60, 20, RED)</code></td>
+</tr>
+<tr>
+<td>Python estándar</td>
+<td>Sí</td>
+<td><code>import random</code></td>
+</tr>
+<tr>
+<td>Tus archivos</td>
+<td>Sí</td>
+<td><code>import enemigos</code></td>
+</tr>
+<tr>
+<td>Piezas de la consola</td>
+<td>Sí</td>
+<td><code>from bitos.devices import clock</code></td>
+</tr>
+<tr>
+<td>Hardware del ESP32</td>
+<td>Sí, con cuidado</td>
+<td><code>import machine</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="librerias-1-funciones-de-bitos">1. Funciones de BitOS</h2>
+<p>Dibujar, jugar, sonar y leer botones <strong>no necesita <code>import</code></strong>. Están en <a href="#funciones">Todas las funciones</a>.</p>
+<h2 id="librerias-2-python-estandar">2. Python estándar</h2>
+<p>BitOS usa <strong>MicroPython 1.28</strong>, un Python para chips pequeños. Trae estas:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Librería</th>
+<th>Para qué</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>random</code></td>
+<td>Azar</td>
+<td><code>random.randint(1, 6)</code></td>
+</tr>
+<tr>
+<td><code>math</code></td>
+<td>Senos, raíces, π</td>
+<td><code>math.sqrt(16)</code></td>
+</tr>
+<tr>
+<td><code>time</code></td>
+<td>Medir y esperar</td>
+<td><code>time.ticks_ms()</code></td>
+</tr>
+<tr>
+<td><code>json</code></td>
+<td>Leer y guardar datos</td>
+<td><code>json.loads(texto)</code></td>
+</tr>
+<tr>
+<td><code>os</code></td>
+<td>Archivos y carpetas</td>
+<td><code>os.listdir()</code></td>
+</tr>
+<tr>
+<td><code>re</code></td>
+<td>Buscar en textos</td>
+<td><code>re.search(&quot;[0-9]+&quot;, s)</code></td>
+</tr>
+<tr>
+<td><code>collections</code></td>
+<td>Colas y otras listas</td>
+<td><code>deque</code></td>
+</tr>
+<tr>
+<td><code>struct</code>, <code>array</code></td>
+<td>Datos compactos</td>
+<td><code>array.array(&quot;h&quot;, 100)</code></td>
+</tr>
+<tr>
+<td><code>hashlib</code>, <code>binascii</code></td>
+<td>Huellas y códigos</td>
+<td><code>hashlib.sha256(b&quot;hola&quot;)</code></td>
+</tr>
+<tr>
+<td><code>asyncio</code></td>
+<td>Varias tareas por turnos</td>
+<td>Poco útil aquí: BitOS ya tiene su ciclo</td>
+</tr>
+<tr>
+<td><code>gc</code>, <code>sys</code>, <code>io</code>, <code>heapq</code></td>
+<td>Memoria y sistema</td>
+<td><code>gc.mem_free()</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">random</span>
+
+<span class="n">stars</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">40</span><span class="p">):</span>
+    <span class="n">x</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">159</span><span class="p">)</span>
+    <span class="n">y</span> <span class="o">=</span> <span class="n">random</span><span class="o">.</span><span class="n">randint</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">119</span><span class="p">)</span>
+    <span class="n">stars</span><span class="o">.</span><span class="n">append</span><span class="p">((</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">))</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">BLACK</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">stars</span><span class="p">:</span>
+        <span class="bi">pset</span><span class="p">(</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="up">WHITE</span><span class="p">)</span>
+</code></pre></div><p>No están las librerías grandes de computador, como <code>numpy</code> o <code>pygame</code>.</p>
+<h2 id="librerias-3-tus-archivos">3. Tus archivos</h2>
+<p>Si tu programa crece, divídelo. En CodeLab cada pestaña es un archivo. Con una pestaña <code>enemigos</code>:</p>
+<div class="code"><pre><code><span class="kn">import</span><span class="w"> </span><span class="nn">enemigos</span>
+
+<span class="n">enemigos</span><span class="o">.</span><span class="n">crear</span><span class="p">()</span>
+</code></pre></div><p>Las funciones de BitOS también funcionan dentro de esos archivos.</p>
+<h2 id="librerias-4-piezas-de-la-consola">4. Piezas de la consola</h2>
+<p><code>bitos.devices</code> tiene un módulo por cada parte de la consola. Son los mismos que usa el sistema:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Módulo</th>
+<th>Para qué</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>clock</code></td>
+<td>La hora</td>
+<td><code>clock.now()</code> da horas y minutos</td>
+</tr>
+<tr>
+<td><code>power</code></td>
+<td>La batería</td>
+<td><code>power.battery_percent()</code></td>
+</tr>
+<tr>
+<td><code>rfid</code></td>
+<td>Tarjetas sin contacto</td>
+<td><code>rfid.open()</code>, <code>rfid.read()</code>, <code>rfid.close()</code></td>
+</tr>
+<tr>
+<td><code>keys</code></td>
+<td>El teclado</td>
+<td><code>keys.held(&quot;a&quot;)</code></td>
+</tr>
+<tr>
+<td><code>sound</code></td>
+<td>El sonido</td>
+<td><code>sound.headphones()</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="code"><pre><code><span class="kn">from</span><span class="w"> </span><span class="nn">bitos.devices</span><span class="w"> </span><span class="kn">import</span> <span class="n">clock</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="n">clock</span><span class="o">.</span><span class="bi">text</span><span class="p">(),</span> <span class="mi">50</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div><p>Dos cuidados: son piezas internas, así que <strong>pueden cambiar</strong> entre versiones; y si la placa no tiene esa pieza, muchas
+contestan <code>None</code>.</p>
+<h2 id="librerias-5-hardware-del-esp32">5. Hardware del ESP32</h2>
+<p>Como debajo hay MicroPython, también puedes usar el chip directamente:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Librería</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>machine</code></td>
+<td>Pines, sensores analógicos, I2C, SPI, PWM</td>
+</tr>
+<tr>
+<td><code>network</code>, <code>socket</code>, <code>requests</code></td>
+<td>WiFi e internet</td>
+</tr>
+<tr>
+<td><code>espnow</code></td>
+<td>Radio directa entre dos ESP32, sin WiFi</td>
+</tr>
+<tr>
+<td><code>bluetooth</code></td>
+<td>Bluetooth de bajo consumo</td>
+</tr>
+<tr>
+<td><code>umqtt.simple</code></td>
+<td>Mensajes MQTT</td>
+</tr>
+<tr>
+<td><code>neopixel</code></td>
+<td>Tiras de luces de colores</td>
+</tr>
+<tr>
+<td><code>dht</code>, <code>ds18x20</code>, <code>onewire</code></td>
+<td>Sensores de temperatura y humedad</td>
+</tr>
+<tr>
+<td><code>ntptime</code></td>
+<td>La hora por internet</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ten presente:</p>
+<ul>
+<li><strong>Los pines ya tienen dueño.</strong> Pantalla, botones y sonido usan casi todos. Cambiar uno ocupado puede apagar la pantalla
+hasta reiniciar.</li>
+<li><strong>Esperar congela la pantalla.</strong> <code>time.sleep(2)</code> detiene el programa dos segundos. Una descarga, también.</li>
+<li><strong>El WiFi es por tu cuenta.</strong> Está en el chip, pero BitOS todavía no lo administra ni lo muestra en Ajustes.</li>
+</ul>
+<h2 id="librerias-importar-los-motores">Importar los motores</h2>
+<p>Las funciones de dibujo y de juegos vienen de <code>espvector</code> y <code>gamebit</code>, escritos en C. Se pueden importar, pero casi nunca
+hace falta: <code>espvector.circf</code> y <code>circf</code> son lo mismo.</p>
+<a class="next" href="#funciones">Sigue: Todas las funciones</a></section>
+<section id="funciones">
+<h1>Todas las funciones</h1>
+<p>Lo que cualquier programa puede usar <strong>sin <code>import</code></strong>. Un valor con <code>=</code> es opcional: si no lo pones, vale eso.</p>
+<p>En las tablas, <code>c</code> es un color; <code>x</code> e <code>y</code>, un lugar; <code>w</code> y <code>h</code>, ancho y alto.</p>
+<h2 id="funciones-dibujar">Dibujar</h2>
+<p>Cómo funciona: <a href="#espvector">Dibujar</a>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>screen(mode)</code></td>
+<td>Cambia de pantalla: <code>&quot;game&quot;</code> o <code>&quot;ui&quot;</code></td>
+</tr>
+<tr>
+<td><code>cls(c=0)</code></td>
+<td>Pinta toda la pantalla</td>
+</tr>
+<tr>
+<td><code>pset(x, y, c)</code></td>
+<td>Un punto</td>
+</tr>
+<tr>
+<td><code>pget(x, y)</code></td>
+<td>El color que hay en un punto</td>
+</tr>
+<tr>
+<td><code>line(x0, y0, x1, y1, c)</code></td>
+<td>Una línea</td>
+</tr>
+<tr>
+<td><code>rect(x, y, w, h, c)</code></td>
+<td>El borde de un rectángulo</td>
+</tr>
+<tr>
+<td><code>rectf(x, y, w, h, c)</code></td>
+<td>Un rectángulo pintado</td>
+</tr>
+<tr>
+<td><code>circ(x, y, r, c)</code></td>
+<td>El borde de un círculo</td>
+</tr>
+<tr>
+<td><code>circf(x, y, r, c)</code></td>
+<td>Un círculo pintado</td>
+</tr>
+<tr>
+<td><code>rrect(x, y, w, h, r, c)</code></td>
+<td>El borde de un rectángulo de esquinas redondas</td>
+</tr>
+<tr>
+<td><code>rrectf(x, y, w, h, r, c)</code></td>
+<td>Un rectángulo de esquinas redondas, pintado</td>
+</tr>
+<tr>
+<td><code>icon(name, x, y, c=WHITE, scale=1)</code></td>
+<td>Un icono del sistema: <code>&quot;play&quot;</code>, <code>&quot;heart&quot;</code>, <code>&quot;gear&quot;</code>…</td>
+</tr>
+<tr>
+<td><code>image(name, x, y, scale=1)</code></td>
+<td>Una imagen de la carpeta del programa</td>
+</tr>
+<tr>
+<td><code>camera(x=0, y=0)</code></td>
+<td>Corre todo lo que se dibuje después</td>
+</tr>
+<tr>
+<td><code>clip(x, y, w, h)</code></td>
+<td>Dibuja solo dentro de un rectángulo. <code>clip()</code> lo quita</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="funciones-textos">Textos</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>text(s, x, y, c=1, scale=1)</code></td>
+<td>Escribe</td>
+</tr>
+<tr>
+<td><code>text_center(s, y, c=WHITE, scale=1)</code></td>
+<td>Escribe al centro, con sombra</td>
+</tr>
+<tr>
+<td><code>text_box(s, x, y, w, c=1, align=&quot;left&quot;)</code></td>
+<td>Escribe un párrafo que cabe en un ancho</td>
+</tr>
+<tr>
+<td><code>text_width(s, scale=1)</code></td>
+<td>Cuánto mide un texto</td>
+</tr>
+<tr>
+<td><code>font(name)</code></td>
+<td>Elige la letra: <code>&quot;mono&quot;</code>, <code>&quot;sans&quot;</code>, <code>&quot;bold&quot;</code>, <code>&quot;title&quot;</code>, <code>&quot;menu&quot;</code> o <code>&quot;code&quot;</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="funciones-colores">Colores</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rgb(r, g, b)</code></td>
+<td>Mezcla un color, con números de 0 a 255</td>
+</tr>
+<tr>
+<td><code>palette(i, rgb)</code></td>
+<td>Cambia uno de los 16 colores</td>
+</tr>
+<tr>
+<td><code>theme(name)</code></td>
+<td>Un color de los menús de BitOS: <code>&quot;PAPER&quot;</code>, <code>&quot;INK&quot;</code>, <code>&quot;ACCENT&quot;</code>…</td>
+</tr>
+</tbody>
+</table></div>
+<p>Con nombre: <code>BLACK</code>, <code>WHITE</code>, <code>RED</code>, <code>ORANGE</code>, <code>YELLOW</code>, <code>GREEN</code>, <code>DARK_GREEN</code>, <code>SKY</code>, <code>BLUE</code>, <code>NAVY</code>, <code>PURPLE</code>, <code>PINK</code>, <code>BROWN</code>,
+<code>SAND</code>, <code>LIGHT_GREY</code> y <code>DARK_GREY</code>.</p>
+<h2 id="funciones-controles">Controles</h2>
+<p>Cómo funciona: <a href="#controles">Controles y pantallas</a>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué contesta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>btn(b)</code></td>
+<td>¿Está apretado el botón?</td>
+</tr>
+<tr>
+<td><code>btnp(b)</code></td>
+<td>¿Se apretó justo ahora?</td>
+</tr>
+<tr>
+<td><code>btnr(b)</code></td>
+<td>¿Se soltó justo ahora?</td>
+</tr>
+<tr>
+<td><code>stick()</code></td>
+<td>La palanca: <code>(x, y)</code>, de -100 a 100</td>
+</tr>
+<tr>
+<td><code>touch()</code></td>
+<td>Dónde está el dedo, o <code>None</code></td>
+</tr>
+<tr>
+<td><code>tap()</code></td>
+<td>Dónde empezó un toque, o <code>None</code></td>
+</tr>
+<tr>
+<td><code>key()</code></td>
+<td>La siguiente tecla del teclado, o <code>None</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Los botones: <code>A</code>, <code>B</code>, <code>C</code>, <code>MENU</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>UP</code> y <code>DOWN</code>.</p>
+<h2 id="funciones-juegos">Juegos</h2>
+<p>Cómo funciona: <a href="#gamebit">Juegos</a>. Con ejemplos: <a href="#functions">Funciones de juegos</a>.</p>
+<h3 id="funciones-personajes">Personajes</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>actor(x, y, dx=0, dy=0, ...)</code></td>
+<td>Crea un personaje</td>
+</tr>
+<tr>
+<td><code>show(it)</code></td>
+<td>Dibuja un personaje, o una lista</td>
+</tr>
+<tr>
+<td><code>move(it, dx=None, dy=None)</code></td>
+<td>Lo mueve a su velocidad</td>
+</tr>
+<tr>
+<td><code>bounce(it, size=0)</code></td>
+<td>Lo hace rebotar en los bordes</td>
+</tr>
+<tr>
+<td><code>walk(it, speed=1)</code></td>
+<td>Camina con la palanca</td>
+</tr>
+<tr>
+<td><code>steer(it, speed=2)</code></td>
+<td>Maneja con la palanca</td>
+</tr>
+<tr>
+<td><code>run_and_jump(it, speed=1.5, jump=4.5, jumps=1)</code></td>
+<td>Corre y salta</td>
+</tr>
+<tr>
+<td><code>keep_in(it, x, y, w, h)</code></td>
+<td>No lo deja salir de un rectángulo</td>
+</tr>
+<tr>
+<td><code>touching(it, other)</code></td>
+<td>¿Se tocan?</td>
+</tr>
+<tr>
+<td><code>take(it, other)</code></td>
+<td>¿Se tocan? Y lo tocado desaparece</td>
+</tr>
+<tr>
+<td><code>stomp(it, enemies)</code></td>
+<td>¿Cayó encima de un enemigo?</td>
+</tr>
+<tr>
+<td><code>patrol(them)</code></td>
+<td>Los enemigos van y vienen</td>
+</tr>
+<tr>
+<td><code>chase(them, other, speed=0.5)</code></td>
+<td>Los enemigos persiguen</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="funciones-mundos">Mundos</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>walls(*names)</code></td>
+<td>Estos dibujos son paredes</td>
+</tr>
+<tr>
+<td><code>spawn(name, ...)</code></td>
+<td>Despierta a los personajes del mapa</td>
+</tr>
+<tr>
+<td><code>camera_follow(it)</code></td>
+<td>La cámara sigue a un personaje</td>
+</tr>
+<tr>
+<td><code>camera_room(it, bar=0)</code></td>
+<td>La cámara va de sala en sala</td>
+</tr>
+<tr>
+<td><code>room()</code></td>
+<td>En qué sala estás</td>
+</tr>
+<tr>
+<td><code>scroll_map(distance, first=0, rows=None)</code></td>
+<td>Un mapa que se repite sin fin</td>
+</tr>
+<tr>
+<td><code>add_ahead(things, names, lanes, gap=60)</code></td>
+<td>Agrega lo que viene adelante</td>
+</tr>
+<tr>
+<td><code>pass_by(things, speed)</code></td>
+<td>Hace pasar lo que viene</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="funciones-sprites">Sprites</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>spr(n, x, y, w=1, h=1, flip_x=False, flip_y=False)</code></td>
+<td>Dibuja un sprite, por nombre o número</td>
+</tr>
+<tr>
+<td><code>sspr(sx, sy, sw, sh, dx, dy, ...)</code></td>
+<td>Dibuja un pedazo de la hoja, del tamaño que quieras</td>
+</tr>
+<tr>
+<td><code>sget(x, y)</code></td>
+<td>El color de un punto de la hoja</td>
+</tr>
+<tr>
+<td><code>sset(x, y, c)</code></td>
+<td>Pinta un punto de la hoja</td>
+</tr>
+<tr>
+<td><code>pal(a, b)</code></td>
+<td>Desde ahora, el color <code>a</code> se ve como <code>b</code>. <code>pal()</code> lo deshace</td>
+</tr>
+<tr>
+<td><code>palt(c, see_through)</code></td>
+<td>Qué color es transparente</td>
+</tr>
+<tr>
+<td><code>fget(n, f=None)</code></td>
+<td>Lee una marca de un sprite</td>
+</tr>
+<tr>
+<td><code>fset(n, f, value)</code></td>
+<td>Pone una marca. La marca 0 es &quot;pared&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="funciones-mapa">Mapa</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mapdraw(cx=0, cy=0, sx=0, sy=0, w=128, h=64, layers=0)</code></td>
+<td>Dibuja el mapa</td>
+</tr>
+<tr>
+<td><code>map_load(name=&quot;main&quot;)</code></td>
+<td>Cambia de mapa</td>
+</tr>
+<tr>
+<td><code>mget(x, y)</code></td>
+<td>Qué sprite hay en una celda</td>
+</tr>
+<tr>
+<td><code>mset(x, y, n)</code></td>
+<td>Pone un sprite en una celda</td>
+</tr>
+<tr>
+<td><code>mput(x, y, n, w=1, h=1)</code></td>
+<td>Pone un dibujo entero</td>
+</tr>
+<tr>
+<td><code>solid(x, y)</code></td>
+<td>¿Hay una pared en ese punto?</td>
+</tr>
+<tr>
+<td><code>collide(x1, y1, w1, h1, x2, y2, w2, h2)</code></td>
+<td>¿Se montan dos rectángulos?</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="funciones-escenas-y-animacion">Escenas y animación</h3>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scene(name)</code></td>
+<td>Cambia de escena</td>
+</tr>
+<tr>
+<td><code>scene_frame()</code></td>
+<td>Cuadros desde que empezó la escena</td>
+</tr>
+<tr>
+<td><code>anim(every, pictures=2)</code></td>
+<td>Qué dibujo toca: 0, 1…</td>
+</tr>
+<tr>
+<td><code>lerp(a, b, t)</code></td>
+<td>Un valor entre <code>a</code> y <code>b</code></td>
+</tr>
+<tr>
+<td><code>ease(t, kind=&quot;smooth&quot;)</code></td>
+<td>Suaviza un movimiento</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="funciones-sonido">Sonido</h2>
+<p>Cómo funciona: <a href="#bitsound">Sonido</a>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>note(pitch, ms=200)</code></td>
+<td>Toca una nota</td>
+</tr>
+<tr>
+<td><code>note_off(voice)</code></td>
+<td>Suelta una nota que seguía sonando</td>
+</tr>
+<tr>
+<td><code>instrument(name)</code></td>
+<td>Elige el instrumento</td>
+</tr>
+<tr>
+<td><code>sfx(n, channel=-1, loop=False)</code></td>
+<td>Toca un efecto del editor</td>
+</tr>
+<tr>
+<td><code>music(song=1, column=1)</code></td>
+<td>Toca una canción del editor</td>
+</tr>
+<tr>
+<td><code>volume(percent)</code></td>
+<td>El volumen, de 0 a 100</td>
+</tr>
+<tr>
+<td><code>record(seconds=5)</code></td>
+<td>Graba con el micrófono</td>
+</tr>
+<tr>
+<td><code>play_recorded()</code></td>
+<td>Reproduce la grabación</td>
+</tr>
+<tr>
+<td><code>recorded()</code></td>
+<td>Segundos grabados</td>
+</tr>
+<tr>
+<td><code>played()</code></td>
+<td>Segundos reproducidos</td>
+</tr>
+<tr>
+<td><code>sound_state()</code></td>
+<td>Si graba o reproduce</td>
+</tr>
+<tr>
+<td><code>sound_stop()</code></td>
+<td>Deja de grabar o reproducir</td>
+</tr>
+<tr>
+<td><code>mic_level()</code></td>
+<td>Cuánto ruido hay</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="funciones-menus-y-formularios">Menús y formularios</h2>
+<p>Cómo funciona: <a href="#controles">Controles y pantallas</a>.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>button(label, x, y, w=None, h=24, c=None)</code></td>
+<td>Un botón</td>
+</tr>
+<tr>
+<td><code>icon_button(name, x, y, size=24)</code></td>
+<td>Un botón con un icono</td>
+</tr>
+<tr>
+<td><code>toggle(label, x, y, w, value)</code></td>
+<td>Encendido o apagado</td>
+</tr>
+<tr>
+<td><code>slider(label, x, y, w, value, lo=0, hi=100, step=10)</code></td>
+<td>Un número que se arrastra</td>
+</tr>
+<tr>
+<td><code>choice(label, x, y, w, options, index)</code></td>
+<td>Una opción entre varias</td>
+</tr>
+<tr>
+<td><code>list_box(items, x, y, w, rows, selected)</code></td>
+<td>Una lista</td>
+</tr>
+<tr>
+<td><code>progress(x, y, w, h, value, c=None)</code></td>
+<td>Una barra; <code>value</code> va de 0 a 1</td>
+</tr>
+<tr>
+<td><code>message(title, text=&quot;&quot;)</code></td>
+<td>Un aviso</td>
+</tr>
+<tr>
+<td><code>confirm(title, text=&quot;&quot;)</code></td>
+<td>Una pregunta de sí o no</td>
+</tr>
+<tr>
+<td><code>ask(title, text=&quot;&quot;, limit=24)</code></td>
+<td>Pide escribir algo</td>
+</tr>
+<tr>
+<td><code>keyboard()</code></td>
+<td>Un teclado abajo en la pantalla</td>
+</tr>
+<tr>
+<td><code>screen_load(name)</code></td>
+<td>Abre una pantalla descrita en un archivo</td>
+</tr>
+<tr>
+<td><code>screen_run(page)</code></td>
+<td>La muestra</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>keyboard()</code> contesta una letra o <code>KEY_BACKSPACE</code>, <code>KEY_ENTER</code> o <code>KEY_HIDE</code>. <code>KEYBOARD_HEIGHT</code> es su alto.</p>
+<h2 id="funciones-sistema">Sistema</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t()</code></td>
+<td>Segundos desde que empezó el programa</td>
+</tr>
+<tr>
+<td><code>frame()</code></td>
+<td>Cuadros desde que empezó</td>
+</tr>
+<tr>
+<td><code>has(name)</code></td>
+<td>¿La placa tiene esta pieza?</td>
+</tr>
+<tr>
+<td><code>menu_item(label, fn)</code></td>
+<td>Agrega una opción al menú de MENU</td>
+</tr>
+<tr>
+<td><code>launch(name, ...)</code></td>
+<td>Abre otro programa</td>
+</tr>
+<tr>
+<td><code>args()</code></td>
+<td>Lo que le mandó el programa que lo abrió</td>
+</tr>
+<tr>
+<td><code>home()</code></td>
+<td>Vuelve a la pantalla principal</td>
+</tr>
+</tbody>
+</table></div>
+<a class="next" href="#ampliar">Sigue: Ampliar BitOS</a></section>
+<section id="ampliar">
+<h1>Ampliar BitOS</h1>
+<p>Esta página es para quien quiere mejorar el sistema, no solo usarlo. El código de BitOS todavía no es público; si quieres
+participar, el contacto está en <a href="https://bitcolab.cl">bitcolab.cl</a>.</p>
+<h2 id="ampliar-donde-esta-cada-cosa">Dónde está cada cosa</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Carpeta</th>
+<th>Qué contiene</th>
+<th>Lenguaje</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>firmware/native/</code></td>
+<td>Los motores: espvector, gamebit, bitsound, y el manejo de pantalla, botones y audio</td>
+<td>C</td>
+</tr>
+<tr>
+<td><code>firmware/frozen/bitos/</code></td>
+<td>El sistema: menús, CodeLab, el ciclo de cuadros</td>
+<td>Python</td>
+</tr>
+<tr>
+<td><code>firmware/frozen/drivers/</code></td>
+<td>Un controlador por chip</td>
+<td>Python</td>
+</tr>
+<tr>
+<td><code>firmware/frozen/boards/</code></td>
+<td>Un perfil por placa</td>
+<td>Python</td>
+</tr>
+<tr>
+<td><code>fs/apps/</code></td>
+<td>Los programas de ejemplo</td>
+<td>Python</td>
+</tr>
+<tr>
+<td><code>tools/</code></td>
+<td>Compilar, grabar, copiar y probar</td>
+<td>Python</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>Las pruebas</td>
+<td>Python y C</td>
+</tr>
+</tbody>
+</table></div>
+<p>El Python de <code>firmware/frozen/</code> va <em>congelado</em>: forma parte del firmware y casi no ocupa memoria al correr.</p>
+<h2 id="ampliar-compilar-y-grabar">Compilar y grabar</h2>
+<p>Hace falta Python y Docker. La primera compilación descarga las herramientas del ESP32.</p>
+<div class="code"><pre><code>pip install -r requirements-dev.txt
+python tools/build.py      compila el firmware
+python tools/flash.py      lo graba en la placa
+python tools/deploy.py     copia los programas de ejemplo
+python tools/check.py      revisa el estilo y corre las pruebas
+</code></pre></div><p>Grabar el firmware conserva tus proyectos. Solo se borran con <code>--erase</code>.</p>
+<h2 id="ampliar-agregar-una-funcion">Agregar una función</h2>
+<p>¿Quieres que todos los programas tengan una función nueva, sin importarla?</p>
+<ol>
+<li>Escríbela en un módulo de <code>bitos</code>.</li>
+<li>Agrégala a la tabla de <code>scripting/api.py</code>: su grupo, su forma, una descripción y dónde está.</li>
+<li>Corre <code>python tools/gen_api.py</code>, que actualiza la documentación.</li>
+</ol>
+<p>Esa tabla es la única lista de funciones. De ahí salen las que reciben los programas y la referencia.</p>
+<h2 id="ampliar-agregar-una-placa">Agregar una placa</h2>
+<p>Una placa es <strong>un archivo con datos</strong>: qué pantalla tiene, en qué pines están los botones, qué chips trae. No lleva
+lógica. Crea <code>boards/mi_placa.py</code> con una entrada por pieza:</p>
+<div class="code"><pre><code><span class="n">NAME</span> <span class="o">=</span> <span class="s2">"Mi placa"</span>
+<span class="n">BUTTONS</span> <span class="o">=</span> <span class="p">{</span><span class="o">...</span><span class="p">}</span>   <span class="c1"># los pines</span>
+<span class="n">DISPLAY</span> <span class="o">=</span> <span class="p">{</span><span class="o">...</span><span class="p">}</span>   <span class="c1"># el panel y su bus</span>
+<span class="n">TOUCH</span> <span class="o">=</span> <span class="p">{</span><span class="o">...</span><span class="p">}</span>     <span class="c1"># el chip táctil</span>
+</code></pre></div><p>Si falta una entrada, esa pieza no existe en la placa: <code>has(&quot;touch&quot;)</code> contesta que no y los programas se adaptan.</p>
+<h2 id="ampliar-agregar-un-chip">Agregar un chip</h2>
+<p>Un controlador es un archivo en <code>drivers/</code>, dentro de la carpeta de lo que hace: <code>touch</code>, <code>rtc</code>, <code>rfid</code>, <code>audio</code>, <code>pmic</code> o
+<code>keyboard</code>. Todos los de una carpeta ofrecen <strong>las mismas funciones</strong>. Un táctil nuevo, por ejemplo, solo necesita:</p>
+<ul>
+<li><code>create(i2c, width, height, ...)</code>: lo prepara.</li>
+<li><code>read()</code>: contesta dónde está el dedo, o <code>None</code>.</li>
+</ul>
+<p>El resto del sistema no se entera de qué chip es.</p>
+<h2 id="ampliar-agregar-un-motor-en-c">Agregar un motor en C</h2>
+<p>Cada módulo de <code>firmware/native/</code> tiene dos partes:</p>
+<ul>
+<li><strong>El motor</strong>, que no sabe nada del ESP32 ni de Python. Por eso se puede probar en un computador.</li>
+<li><strong>El puente</strong> (<code>*_mp.c</code>), que lo muestra a Python.</li>
+</ul>
+<h2 id="ampliar-las-reglas-de-la-casa">Las reglas de la casa</h2>
+<ol>
+<li><strong>Cada capa usa solo lo que tiene debajo.</strong> Una prueba lo revisa.</li>
+<li><strong>Un programa nunca nombra un pin.</strong> Eso va en el perfil de la placa.</li>
+<li><strong>No pedir memoria en cada cuadro.</strong> Cuando se junta, Python se detiene a limpiar y la imagen salta.</li>
+<li><strong>Nada bloquea.</strong> Lo que tarda se hace de a poco, o en otra tarea.</li>
+<li><strong>Se mide, no se supone.</strong> Cada decisión de velocidad tiene su medición.</li>
+</ol>
+<h2 id="ampliar-lo-que-viene">Lo que viene</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Tema</th>
+<th>Qué falta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Conexión</td>
+<td>WiFi en Ajustes y mensajes con un servidor</td>
+</tr>
+<tr>
+<td>Almacenamiento</td>
+<td>Tarjeta microSD y guardar datos de cada programa</td>
+</tr>
+<tr>
+<td>Aprender</td>
+<td>Librerías para estudiar y lecciones</td>
+</tr>
+</tbody>
+</table></div>
+<a class="next" href="#juegos">Sigue: Tres juegos</a></section>
+<section id="juegos">
 <h1>Crea tus juegos en BitOS</h1>
 <p>Aquí aprendes a programar juegos en tu consola, paso a paso. No hace falta saber programar: empieza por
 <a href="#start">Tu primer juego</a> y elige después el que más te guste.</p>
-<div class="scroll"><table>
+<div class="scroll"><table class="cards">
 <thead>
 <tr>
 <th></th>
@@ -97,15 +1896,15 @@ footer{border-top:1px solid var(--line);padding:20px;text-align:center;font-size
 </table></div>
 <p>Los tres ya están en tu consola, en el menú de apps. Juégalos primero: es más fácil programar algo que ya
 jugaste.</p>
-<h2 id="inicio-las-paginas">Las páginas</h2>
+<h2 id="juegos-las-paginas">Las páginas</h2>
 <ol>
 <li><a href="#start">Tu primer juego</a>: del proyecto copiado a un personaje que camina, en diez minutos.</li>
 <li><a href="#ideas">Las ideas</a>: pantalla, variables, actores y mapa. Lo que usan todos los juegos.</li>
 <li><a href="#wonder">Wonder</a>, <a href="#stompy">Stompy</a> y <a href="#racer">Racer</a>: un juego completo en cada una.</li>
-<li><a href="#functions">Todas las funciones</a>: qué hace cada una, con un ejemplo.</li>
+<li><a href="#functions">Funciones de juegos</a>: qué hace cada una, con un ejemplo.</li>
 <li><a href="#help">Si algo falla</a>: los errores más comunes y cómo se arreglan.</li>
 </ol>
-</section>
+<a class="next" href="#start">Sigue: Tu primer juego</a></section>
 <section id="start">
 <h1>Tu primer juego</h1>
 <p>Vamos a hacer un personaje que camina por un bosque. El código es muy corto.</p>
@@ -117,7 +1916,7 @@ terminal:</p>
 <p>Ahora tienes un proyecto tuyo, <code>mi_isla</code>. Puedes cambiar todo lo que quieras: el juego original no se toca.</p>
 <h2 id="start-2-abre-el-codigo">2. Abre el código</h2>
 <p>Escribe <code>edit</code>. Aparece el código de Wonder. Bórralo y escribe esto:</p>
-<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"hero"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
@@ -125,7 +1924,7 @@ terminal:</p>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
     <span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
     <span class="bi">mapdraw</span><span class="p">()</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
@@ -218,12 +2017,12 @@ cada vuelta la consola llama a dos funciones tuyas:</p>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
-    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;coins </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">coins</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">"coins </span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">coins</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
 </code></pre></div><p><code>%d</code> es un hueco donde va el número. Con A sumas una moneda.</p>
 <h2 id="ideas-actores">Actores</h2>
 <p>Un <strong>actor</strong> es algo que vive en el juego: un héroe, un monstruo, un auto.</p>
-<div class="code"><pre><code><span class="n">slime</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">slime</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"slime"</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
@@ -231,7 +2030,7 @@ cada vuelta la consola llama a dos funciones tuyas:</p>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">slime</span><span class="p">)</span>
 </code></pre></div><p>Un actor guarda sus datos con un punto:</p>
 <div class="scroll"><table>
@@ -288,22 +2087,22 @@ la esquina superior derecha. Lo que pongas ahí es lo que el juego muestra con <
 <h2 id="ideas-escenas">Escenas</h2>
 <p>Un juego tiene una portada, el juego y un final. Cada parte es una <strong>escena</strong>:</p>
 <div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">():</span>
-    <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;title&quot;</span><span class="p">)</span>
+    <span class="bi">scene</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update_title</span><span class="p">():</span>
     <span class="k">if</span> <span class="bi">btnp</span><span class="p">(</span><span class="up">A</span><span class="p">):</span>
-        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;play&quot;</span><span class="p">)</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">"play"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw_title</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
-    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;MI JUEGO&quot;</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">"MI JUEGO"</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw_play</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
-    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;jugando&quot;</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">"jugando"</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
 </code></pre></div><p><code>scene(&quot;play&quot;)</code> hace que desde ahí corran <code>update_play()</code> y <code>draw_play()</code>. Si una escena no tiene la suya, corre
 <code>update()</code> o <code>draw()</code>.</p>
 <a class="next" href="#wonder">Sigue: Wonder</a></section>
@@ -327,11 +2126,11 @@ a otra, deja un hueco entre los árboles en <strong>los dos lados</strong> del b
 <p>Una sala mide <strong>20 celdas de ancho y 14 de alto</strong> (arriba queda una franja para el puntaje). La segunda sala empieza
 en la columna 20 y la tercera en la 40.</p>
 <h2 id="wonder-paso-1-un-heroe-en-el-mundo">Paso 1: un héroe en el mundo</h2>
-<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"hero"</span><span class="p">)</span>
 <span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">3</span>  <span class="c1"># tres dibujos: camina</span>
 
-<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;autumn&quot;</span><span class="p">,</span> <span class="s2">&quot;house&quot;</span><span class="p">,</span> <span class="s2">&quot;gate&quot;</span><span class="p">)</span>
-<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;wall&quot;</span><span class="p">,</span> <span class="s2">&quot;water&quot;</span><span class="p">,</span> <span class="s2">&quot;waves&quot;</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"tree"</span><span class="p">,</span> <span class="s2">"autumn"</span><span class="p">,</span> <span class="s2">"house"</span><span class="p">,</span> <span class="s2">"gate"</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"wall"</span><span class="p">,</span> <span class="s2">"water"</span><span class="p">,</span> <span class="s2">"waves"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
@@ -339,7 +2138,7 @@ en la columna 20 y la tercera en la 40.</p>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
     <span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
     <span class="bi">mapdraw</span><span class="p">()</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
@@ -347,43 +2146,43 @@ en la columna 20 y la tercera en la 40.</p>
 desliza la vista a la siguiente. El <code>8</code> son los píxeles libres arriba.</p>
 <p><code>walls</code> dice qué dibujos son paredes. Saca <code>&quot;water&quot;</code> de la lista y podrás caminar sobre el agua.</p>
 <h2 id="wonder-paso-2-las-gemas">Paso 2: las gemas</h2>
-<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"hero"</span><span class="p">)</span>
 <span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">3</span>
 <span class="n">gems</span> <span class="o">=</span> <span class="mi">0</span>
 
-<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;autumn&quot;</span><span class="p">,</span> <span class="s2">&quot;house&quot;</span><span class="p">,</span> <span class="s2">&quot;gate&quot;</span><span class="p">)</span>
-<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;wall&quot;</span><span class="p">,</span> <span class="s2">&quot;water&quot;</span><span class="p">,</span> <span class="s2">&quot;waves&quot;</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"tree"</span><span class="p">,</span> <span class="s2">"autumn"</span><span class="p">,</span> <span class="s2">"house"</span><span class="p">,</span> <span class="s2">"gate"</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"wall"</span><span class="p">,</span> <span class="s2">"water"</span><span class="p">,</span> <span class="s2">"waves"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
     <span class="k">global</span> <span class="n">gems</span>
     <span class="bi">walk</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
-    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;gem&quot;</span><span class="p">):</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">"gem"</span><span class="p">):</span>
         <span class="n">gems</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="bi">note</span><span class="p">(</span><span class="s2">&quot;C6&quot;</span><span class="p">)</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">"C6"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
     <span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
     <span class="bi">mapdraw</span><span class="p">()</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
     <span class="bi">camera</span><span class="p">()</span>
     <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
-    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;gems </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">gems</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">"gems </span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">gems</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
 </code></pre></div><p><code>take(hero, &quot;gem&quot;)</code> pregunta: ¿el héroe toca una gema? Si la toca, la saca del mapa y contesta que sí.</p>
 <p><code>camera()</code> sin números devuelve la vista al comienzo, para que el puntaje quede quieto.</p>
 <h2 id="wonder-paso-3-los-monstruos">Paso 3: los monstruos</h2>
 <p>Los monstruos se ponen <strong>en el mapa</strong>, como cualquier dibujo. El código los despierta:</p>
-<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"hero"</span><span class="p">)</span>
 <span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">3</span>
 <span class="n">hearts</span> <span class="o">=</span> <span class="mi">3</span>
 <span class="n">safe</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># vueltas sin daño</span>
 
-<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;autumn&quot;</span><span class="p">,</span> <span class="s2">&quot;house&quot;</span><span class="p">,</span> <span class="s2">&quot;gate&quot;</span><span class="p">)</span>
-<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;wall&quot;</span><span class="p">,</span> <span class="s2">&quot;water&quot;</span><span class="p">,</span> <span class="s2">&quot;waves&quot;</span><span class="p">)</span>
-<span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pics</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-<span class="n">ghosts</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;ghost&quot;</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"tree"</span><span class="p">,</span> <span class="s2">"autumn"</span><span class="p">,</span> <span class="s2">"house"</span><span class="p">,</span> <span class="s2">"gate"</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"wall"</span><span class="p">,</span> <span class="s2">"water"</span><span class="p">,</span> <span class="s2">"waves"</span><span class="p">)</span>
+<span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">"slime"</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pics</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">ghosts</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">"ghost"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
@@ -409,7 +2208,7 @@ desliza la vista a la siguiente. El <code>8</code> son los píxeles libres arrib
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
     <span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
     <span class="bi">mapdraw</span><span class="p">()</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
@@ -418,7 +2217,7 @@ desliza la vista a la siguiente. El <code>8</code> son los píxeles libres arrib
         <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
     <span class="bi">camera</span><span class="p">()</span>
     <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
-    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;hearts </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">hearts</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="up">WHITE</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">"hearts </span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">hearts</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="up">WHITE</span><span class="p">)</span>
 </code></pre></div><ul>
 <li><code>spawn(&quot;slime&quot;, dx=0.5)</code> saca del mapa todos los slimes y te da una <strong>lista</strong> de actores.</li>
 <li><code>patrol(slimes)</code> los hace ir y volver. Con <code>dx</code> van de lado; con <code>dy</code>, hacia arriba y abajo.</li>
@@ -434,9 +2233,9 @@ desliza la vista a la siguiente. El <code>8</code> son los píxeles libres arrib
     <span class="bi">patrol</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
     <span class="bi">chase</span><span class="p">(</span><span class="n">ghosts</span><span class="p">,</span> <span class="n">hero</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span>
     <span class="n">get_hurt</span><span class="p">()</span>
-    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;key&quot;</span><span class="p">):</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">"key"</span><span class="p">):</span>
         <span class="n">keys</span> <span class="o">+=</span> <span class="mi">1</span>
-    <span class="k">if</span> <span class="n">keys</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;gate&quot;</span><span class="p">):</span>
+    <span class="k">if</span> <span class="n">keys</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">"gate"</span><span class="p">):</span>
         <span class="n">keys</span> <span class="o">-=</span> <span class="mi">1</span>
 </code></pre></div><p>La puerta es una pared, pero <code>take</code> también ve lo que está <strong>justo al lado</strong>. Con una llave, la puerta desaparece.</p>
 <p><img src="img/wonder-gate.png" alt="La puerta" /></p>
@@ -471,10 +2270,10 @@ muchos más para tu juego.</p>
 <p>El nivel es una franja larga del mapa: 15 celdas de alto y todo el ancho que quieras. La cámara se detiene sola donde
 termina lo que dibujaste.</p>
 <h2 id="stompy-paso-1-correr-y-saltar">Paso 1: correr y saltar</h2>
-<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"hero"</span><span class="p">)</span>
 <span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">8</span>
 
-<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;grass&quot;</span><span class="p">,</span> <span class="s2">&quot;dirt&quot;</span><span class="p">,</span> <span class="s2">&quot;ledge&quot;</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"grass"</span><span class="p">,</span> <span class="s2">"dirt"</span><span class="p">,</span> <span class="s2">"ledge"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
@@ -482,7 +2281,7 @@ termina lo que dibujaste.</p>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
     <span class="bi">camera_follow</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
     <span class="bi">mapdraw</span><span class="p">()</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
@@ -513,12 +2312,12 @@ sueltas A pronto, el salto es más corto.</p>
 </table></div>
 <p><strong><code>camera_follow</code></strong> hace que la vista siga al héroe.</p>
 <h2 id="stompy-paso-2-monedas-y-la-gema">Paso 2: monedas y la gema</h2>
-<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"hero"</span><span class="p">)</span>
 <span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">8</span>
 <span class="n">coins</span> <span class="o">=</span> <span class="mi">0</span>
 <span class="n">jumps</span> <span class="o">=</span> <span class="mi">1</span>
 
-<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;grass&quot;</span><span class="p">,</span> <span class="s2">&quot;dirt&quot;</span><span class="p">,</span> <span class="s2">&quot;ledge&quot;</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"grass"</span><span class="p">,</span> <span class="s2">"dirt"</span><span class="p">,</span> <span class="s2">"ledge"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
@@ -528,43 +2327,43 @@ sueltas A pronto, el salto es más corto.</p>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">collect</span><span class="p">():</span>
     <span class="k">global</span> <span class="n">coins</span><span class="p">,</span> <span class="n">jumps</span>
-    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;coin&quot;</span><span class="p">):</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">"coin"</span><span class="p">):</span>
         <span class="n">coins</span> <span class="o">+=</span> <span class="mi">1</span>
-        <span class="bi">note</span><span class="p">(</span><span class="s2">&quot;C6&quot;</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
-    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;gem&quot;</span><span class="p">):</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">"C6"</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">"gem"</span><span class="p">):</span>
         <span class="n">jumps</span> <span class="o">=</span> <span class="mi">2</span>
-        <span class="bi">note</span><span class="p">(</span><span class="s2">&quot;G5&quot;</span><span class="p">)</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">"G5"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
     <span class="bi">camera_follow</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
     <span class="bi">mapdraw</span><span class="p">()</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
     <span class="bi">camera</span><span class="p">()</span>
-    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;coins </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">coins</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">"coins </span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">coins</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
 </code></pre></div><p>Un <strong>poder</strong> es solo una variable que cambia. La gema cambia <code>jumps</code> de 1 a 2, y listo.</p>
 <h2 id="stompy-paso-3-los-enemigos">Paso 3: los enemigos</h2>
-<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"hero"</span><span class="p">)</span>
 <span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">8</span>
 
-<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;grass&quot;</span><span class="p">,</span> <span class="s2">&quot;dirt&quot;</span><span class="p">,</span> <span class="s2">&quot;ledge&quot;</span><span class="p">)</span>
-<span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=-</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pics</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">"grass"</span><span class="p">,</span> <span class="s2">"dirt"</span><span class="p">,</span> <span class="s2">"ledge"</span><span class="p">)</span>
+<span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">"slime"</span><span class="p">,</span> <span class="n">dx</span><span class="o">=-</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pics</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
     <span class="bi">run_and_jump</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
     <span class="bi">patrol</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
     <span class="k">if</span> <span class="bi">stomp</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
-        <span class="bi">note</span><span class="p">(</span><span class="s2">&quot;C5&quot;</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">"C5"</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
     <span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
-        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">"lose"</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">hero</span><span class="o">.</span><span class="n">y</span> <span class="o">&gt;</span> <span class="mi">120</span><span class="p">:</span>
-        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">"lose"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
     <span class="bi">camera_follow</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
     <span class="bi">mapdraw</span><span class="p">()</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
@@ -578,7 +2377,7 @@ sueltas A pronto, el salto es más corto.</p>
 <span class="k">def</span><span class="w"> </span><span class="nf">draw_lose</span><span class="p">():</span>
     <span class="n">draw</span><span class="p">()</span>
     <span class="bi">camera</span><span class="p">()</span>
-    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;OUCH!&quot;</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="up">RED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">"OUCH!"</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="up">RED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 </code></pre></div><ul>
 <li><code>patrol(slimes)</code>: caminan y se dan vuelta en las paredes <strong>y en los hoyos</strong>.</li>
 <li><code>stomp(hero, slimes)</code>: ¿el héroe <strong>cayó encima</strong> de uno? Ese desaparece y el héroe rebota.</li>
@@ -593,19 +2392,19 @@ sueltas A pronto, el salto es más corto.</p>
     <span class="bi">run_and_jump</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
     <span class="bi">patrol</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
     <span class="bi">stomp</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">)</span>
-    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;star&quot;</span><span class="p">):</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">"star"</span><span class="p">):</span>
         <span class="n">star</span> <span class="o">=</span> <span class="mi">400</span>
     <span class="k">if</span> <span class="n">star</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">star</span> <span class="o">-=</span> <span class="mi">1</span>
         <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">)</span>
     <span class="k">elif</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
-        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">"lose"</span><span class="p">)</span>
 </code></pre></div><p>Mientras <code>star</code> sea mayor que cero, <code>take(hero, slimes)</code> elimina al slime que toques. Fíjate: <code>take</code> también funciona
 con una lista.</p>
 <h2 id="stompy-paso-5-ganar">Paso 5: ganar</h2>
 <p>Al final de <code>update()</code>:</p>
-<div class="code"><pre><code>    <span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;door&quot;</span><span class="p">):</span>
-        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;win&quot;</span><span class="p">)</span>
+<div class="code"><pre><code>    <span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">"door"</span><span class="p">):</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">"win"</span><span class="p">)</span>
 </code></pre></div><p><code>touching</code> pregunta lo mismo que <code>take</code>, pero <strong>no saca</strong> la puerta. Falta que escribas <code>draw_win()</code>: cópiala de
 <code>draw_lose()</code> y cambia el texto.</p>
 <p><img src="img/stompy-win.png" alt="Ganaste" /></p>
@@ -631,7 +2430,7 @@ muchos más para tu juego.</p>
 <h2 id="racer-el-truco">El truco</h2>
 <p>El auto <strong>no avanza</strong>. Lo que se mueve es todo lo demás, hacia la izquierda. Nuestro ojo cree que el auto corre.</p>
 <h2 id="racer-paso-1-el-camino">Paso 1: el camino</h2>
-<div class="code"><pre><code><span class="n">car</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;car&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">car</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"car"</span><span class="p">)</span>
 <span class="n">distance</span> <span class="o">=</span> <span class="mi">0</span>
 
 
@@ -643,7 +2442,7 @@ muchos más para tu juego.</p>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
     <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="up">GREEN</span><span class="p">)</span>
     <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
     <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
@@ -660,9 +2459,9 @@ lejos.</li>
 </ul>
 <h2 id="racer-paso-2-lo-que-viene">Paso 2: lo que viene</h2>
 <div class="code"><pre><code><span class="n">LANES</span> <span class="o">=</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="mi">92</span><span class="p">,</span> <span class="mi">108</span><span class="p">)</span>
-<span class="n">CARS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;green&quot;</span><span class="p">,</span> <span class="s2">&quot;pink&quot;</span><span class="p">,</span> <span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;rock&quot;</span><span class="p">]</span>
+<span class="n">CARS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"green"</span><span class="p">,</span> <span class="s2">"pink"</span><span class="p">,</span> <span class="s2">"bus"</span><span class="p">,</span> <span class="s2">"rock"</span><span class="p">]</span>
 
-<span class="n">car</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;car&quot;</span><span class="p">)</span>
+<span class="n">car</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"car"</span><span class="p">)</span>
 <span class="n">things</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">distance</span> <span class="o">=</span> <span class="mi">0</span>
 
@@ -675,11 +2474,11 @@ lejos.</li>
     <span class="bi">add_ahead</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="n">CARS</span><span class="p">,</span> <span class="n">LANES</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
     <span class="bi">pass_by</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
     <span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="n">things</span><span class="p">):</span>
-        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">"lose"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
     <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="up">GREEN</span><span class="p">)</span>
     <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
     <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
@@ -693,7 +2492,7 @@ lejos.</li>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw_lose</span><span class="p">():</span>
     <span class="n">draw</span><span class="p">()</span>
-    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;CRASH!&quot;</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="up">RED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">"CRASH!"</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="up">RED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 </code></pre></div><p>Dos líneas hacen todo:</p>
 <ul>
 <li><strong><code>add_ahead(things, CARS, LANES, 50)</code></strong>: <em>agrega adelante</em>. Pone algo nuevo en la lista <code>things</code>: uno al azar de
@@ -705,10 +2504,10 @@ van de la lista. Además contesta <strong>cuántos</strong> se fueron: sirve par
 <h2 id="racer-paso-3-cosas-buenas-y-malas">Paso 3: cosas buenas y malas</h2>
 <p>Pon las monedas y la gema, que te salva de un choque, en la misma lista, y mira <strong>qué</strong> chocaste:</p>
 <div class="code"><pre><code><span class="n">LANES</span> <span class="o">=</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="mi">92</span><span class="p">,</span> <span class="mi">108</span><span class="p">)</span>
-<span class="n">CARS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;green&quot;</span><span class="p">,</span> <span class="s2">&quot;pink&quot;</span><span class="p">,</span> <span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;rock&quot;</span><span class="p">]</span>
-<span class="n">GOOD</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;coin&quot;</span><span class="p">,</span> <span class="s2">&quot;coin&quot;</span><span class="p">,</span> <span class="s2">&quot;gem&quot;</span><span class="p">]</span>
+<span class="n">CARS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"green"</span><span class="p">,</span> <span class="s2">"pink"</span><span class="p">,</span> <span class="s2">"bus"</span><span class="p">,</span> <span class="s2">"rock"</span><span class="p">]</span>
+<span class="n">GOOD</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"coin"</span><span class="p">,</span> <span class="s2">"coin"</span><span class="p">,</span> <span class="s2">"gem"</span><span class="p">]</span>
 
-<span class="n">car</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;car&quot;</span><span class="p">)</span>
+<span class="n">car</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"car"</span><span class="p">)</span>
 <span class="n">things</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="n">shield</span> <span class="o">=</span> <span class="kc">False</span>
 <span class="n">coins</span> <span class="o">=</span> <span class="mi">0</span>
@@ -729,24 +2528,24 @@ van de la lista. Además contesta <strong>cuántos</strong> se fueron: sirve par
 
 <span class="k">def</span><span class="w"> </span><span class="nf">crash</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
     <span class="k">global</span> <span class="n">coins</span><span class="p">,</span> <span class="n">shield</span>
-    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;coin&quot;</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"coin"</span><span class="p">:</span>
         <span class="n">coins</span> <span class="o">+=</span> <span class="mi">1</span>
-    <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;gem&quot;</span><span class="p">:</span>
+    <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">"gem"</span><span class="p">:</span>
         <span class="n">shield</span> <span class="o">=</span> <span class="kc">True</span>
     <span class="k">elif</span> <span class="n">shield</span><span class="p">:</span>
         <span class="n">shield</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="k">else</span><span class="p">:</span>
-        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">"lose"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
-    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
     <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="up">GREEN</span><span class="p">)</span>
     <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
     <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">things</span><span class="p">)</span>
     <span class="bi">show</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
-    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;coins </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">coins</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">"coins </span><span class="si">%d</span><span class="s2">"</span> <span class="o">%</span> <span class="n">coins</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">update_lose</span><span class="p">():</span>
@@ -755,7 +2554,7 @@ van de la lista. Además contesta <strong>cuántos</strong> se fueron: sirve par
 
 <span class="k">def</span><span class="w"> </span><span class="nf">draw_lose</span><span class="p">():</span>
     <span class="n">draw</span><span class="p">()</span>
-    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;CRASH!&quot;</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="up">RED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">"CRASH!"</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="up">RED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 </code></pre></div><p><code>take(car, things)</code> saca de la lista lo que chocaste y te lo entrega. <code>hit.sprite</code> es el nombre de su dibujo.</p>
 <p>En <code>GOOD</code> hay dos monedas y una gema: las monedas salen el doble.</p>
 <h2 id="racer-paso-4-cada-vez-mas-rapido">Paso 4: cada vez más rápido</h2>
@@ -781,9 +2580,9 @@ van de la lista. Además contesta <strong>cuántos</strong> se fueron: sirve par
 <li><strong>Difícil:</strong> conviértelo en una nave. Dibuja estrellas en el mapa, cambia <code>cls(SKY)</code> por <code>cls(BLACK)</code>, saca
 <code>keep_in</code> y que vengan meteoritos.</li>
 </ol>
-<a class="next" href="#functions">Sigue: Todas las funciones</a></section>
+<a class="next" href="#functions">Sigue: Funciones de juegos</a></section>
 <section id="functions">
-<h1>Todas las funciones</h1>
+<h1>Funciones de juegos</h1>
 <p>Primero las que hacen juegos casi solas; al final, una lista corta del resto. En los ejemplos, <code>hero</code> es un actor:
 <code>hero = actor(16, 80, sprite=&quot;hero&quot;)</code>.</p>
 <h2 id="functions-cual-necesito">¿Cuál necesito?</h2>
@@ -844,7 +2643,7 @@ van de la lista. Además contesta <strong>cuántos</strong> se fueron: sirve par
 <h2 id="functions-personajes">Personajes</h2>
 <h3 id="functions-actor">actor(x, y)</h3>
 <p>Crea algo que vive en el juego, en el punto <code>x</code>, <code>y</code>.</p>
-<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">"hero"</span><span class="p">)</span>
 <span class="n">ball</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dy</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 </code></pre></div><h3 id="functions-show">show(it)</h3>
 <p>Dibuja un actor, o todos los de una lista. Mira hacia donde camina. Con <code>hero.pics = 3</code> usa tres dibujos (uno al lado
@@ -867,17 +2666,17 @@ del otro en la hoja) y mueve las piernas.</p>
 <p>¿Se tocan? <code>other</code> puede ser un actor, una lista o el <strong>nombre</strong> de un dibujo del mapa. Contesta lo que tocó, o <code>None</code>
 si nada.</p>
 <div class="code"><pre><code><span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
-    <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
-<span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;door&quot;</span><span class="p">):</span>
-    <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;win&quot;</span><span class="p">)</span>
+    <span class="bi">scene</span><span class="p">(</span><span class="s2">"lose"</span><span class="p">)</span>
+<span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">"door"</span><span class="p">):</span>
+    <span class="bi">scene</span><span class="p">(</span><span class="s2">"win"</span><span class="p">)</span>
 </code></pre></div><h3 id="functions-take">take(it, other)</h3>
 <p>Igual que <code>touching</code>, pero lo que tocó <strong>desaparece</strong> del mapa o de la lista.</p>
-<div class="code"><pre><code><span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;coin&quot;</span><span class="p">):</span>
+<div class="code"><pre><code><span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">"coin"</span><span class="p">):</span>
     <span class="n">coins</span> <span class="o">+=</span> <span class="mi">1</span>
 </code></pre></div><h3 id="functions-patrol">patrol(them)</h3>
 <p>Los enemigos van y vienen. Se dan vuelta en las paredes, en los hoyos y al final de la sala. Necesitan velocidad:
 <code>dx</code> hacia los lados, <code>dy</code> hacia arriba y abajo.</p>
-<div class="code"><pre><code><span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">"slime"</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
 <span class="bi">patrol</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>  <span class="c1"># en update</span>
 </code></pre></div><h3 id="functions-chase">chase(them, other, speed=0.5)</h3>
 <p>Los enemigos persiguen a alguien. En un juego con salas, solo si están en la misma.</p>
@@ -895,12 +2694,12 @@ si nada.</p>
 </code></pre></div><h2 id="functions-el-mundo">El mundo</h2>
 <h3 id="functions-walls">walls(*names)</h3>
 <p>Estos dibujos son paredes. Se llama una vez, al comenzar.</p>
-<div class="code"><pre><code><span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;wall&quot;</span><span class="p">,</span> <span class="s2">&quot;water&quot;</span><span class="p">)</span>
+<div class="code"><pre><code><span class="bi">walls</span><span class="p">(</span><span class="s2">"tree"</span><span class="p">,</span> <span class="s2">"wall"</span><span class="p">,</span> <span class="s2">"water"</span><span class="p">)</span>
 </code></pre></div><p>En el editor de dibujos también puedes encender la primera casilla de abajo a la derecha, en cada cuadrado de 8 de la
 pared: hace lo mismo.</p>
 <h3 id="functions-spawn">spawn(name)</h3>
 <p>Despierta lo que pusiste en el mapa: saca todos los <code>name</code> y devuelve una lista con un actor en el lugar de cada uno.</p>
-<div class="code"><pre><code><span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pics</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<div class="code"><pre><code><span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">"slime"</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pics</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div><h3 id="functions-camera-follow">camera_follow(it)</h3>
 <p>La cámara sigue al actor y se detiene donde termina el mapa. Va en <code>draw()</code>, antes de <code>mapdraw()</code>.</p>
 <div class="code"><pre><code><span class="bi">camera_follow</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
@@ -914,7 +2713,7 @@ arriba. Mientras se desliza, todos esperan.</p>
 </code></pre></div><h3 id="functions-room">room()</h3>
 <p>En qué sala estás: <code>(columna, fila)</code>. La primera es <code>(0, 0)</code>.</p>
 <div class="code"><pre><code><span class="k">if</span> <span class="bi">room</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
-    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;el lago&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">"el lago"</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 </code></pre></div><h3 id="functions-scroll-map">scroll_map(distance, first=0, rows=None)</h3>
 <p>Dibuja el mapa corrido <code>distance</code> píxeles y lo repite para siempre. Con <code>first</code> y <code>rows</code>, solo esas filas.</p>
 <div class="code"><pre><code><span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>  <span class="c1"># edificios</span>
@@ -922,7 +2721,7 @@ arriba. Mientras se desliza, todos esperan.</p>
 </code></pre></div><h3 id="functions-add-ahead">add_ahead(things, names, lanes, gap=60)</h3>
 <p>Pone algo nuevo a la derecha, fuera de la pantalla: un dibujo de <code>names</code>, a una altura de <code>lanes</code>. Se llama en cada
 vuelta; ella sola espera a que haya <code>gap</code> píxeles libres.</p>
-<div class="code"><pre><code><span class="bi">add_ahead</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;rock&quot;</span><span class="p">,</span> <span class="s2">&quot;coin&quot;</span><span class="p">],</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">76</span><span class="p">),</span> <span class="mi">50</span><span class="p">)</span>
+<div class="code"><pre><code><span class="bi">add_ahead</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="p">[</span><span class="s2">"rock"</span><span class="p">,</span> <span class="s2">"coin"</span><span class="p">],</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">76</span><span class="p">),</span> <span class="mi">50</span><span class="p">)</span>
 </code></pre></div><h3 id="functions-pass-by">pass_by(things, speed)</h3>
 <p>Mueve la lista hacia la izquierda. Los que salen de la pantalla se van. Contesta cuántos se fueron.</p>
 <div class="code"><pre><code><span class="n">score</span> <span class="o">+=</span> <span class="bi">pass_by</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
@@ -1007,6 +2806,7 @@ vuelta; ella sola espera a que haya <code>gap</code> píxeles libres.</p>
 </table></div>
 <p><strong>Colores:</strong> <code>BLACK</code>, <code>WHITE</code>, <code>RED</code>, <code>ORANGE</code>, <code>YELLOW</code>, <code>GREEN</code>, <code>DARK_GREEN</code>, <code>SKY</code>, <code>BLUE</code>, <code>NAVY</code>, <code>PURPLE</code>,
 <code>PINK</code>, <code>BROWN</code>, <code>SAND</code>, <code>LIGHT_GREY</code> y <code>DARK_GREY</code>.</p>
+<p>La lista completa, para quien ya sabe, está en la API de scripts.</p>
 <a class="next" href="#help">Sigue: Si algo falla</a></section>
 <section id="help">
 <h1>Si algo falla</h1>
@@ -1120,7 +2920,7 @@ la línea del problema.</p>
 </section>
 </main>
 </div>
-<footer>BitOS, la consola para aprender a programar.</footer>
+<footer>BitOS, un proyecto de <a href="https://bitcolab.cl/">BitCoLab</a>.</footer>
 <script>
 {
 const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
@@ -1129,16 +2929,19 @@ const go=()=>{
   all('main section').forEach(s=>s.classList.toggle('on',s===page));
   all('nav .page').forEach(a=>a.hash==='#'+page.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   $('#hero').hidden=page.id!=='inicio';
-  if(el&&el!==page)el.scrollIntoView();else if(location.hash)scrollTo(0,0);
+  if(el&&el!==page)el.scrollIntoView();else if(location.hash){scrollTo(0,0);setTimeout(()=>scrollTo(0,0),60)}
 };
+const small=matchMedia('(max-width:820px)'),menu=$('.pages');menu.open=!small.matches;
+small.addEventListener('change',()=>menu.open=!small.matches);
+menu.addEventListener('click',e=>{if(small.matches&&e.target.matches('.page'))menu.open=false});
 addEventListener('hashchange',go);go();
 const plain=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
-const heads=all('main h1,main h2,main h3').map(h=>({h,t:h.textContent,p:h.closest('section')}));
+const heads=all('main h1,main h2,main h3,#funciones td:first-child').map(h=>({h,t:h.textContent,p:h.closest('section')}));
 $('#q').addEventListener('input',e=>{
   const w=plain(e.target.value.trim()),box=$('#found');box.textContent='';
   $('.pages').hidden=!!w;if(!w)return;
   const hits=heads.filter(x=>plain(x.t).includes(w)).slice(0,12);
-  for(const x of hits){const a=document.createElement('a');a.href='#'+(x.h.id||x.p.id);a.textContent=x.t;a.onclick=()=>{e.target.value='';box.textContent='';$('.pages').hidden=false};box.append(a)}
+  for(const x of hits){const a=document.createElement('a');a.href='#'+(x.h.id||x.p.id);a.textContent=x.t;a.onclick=()=>{setTimeout(()=>x.h.scrollIntoView({block:'start'}),50);e.target.value='';box.textContent='';$('.pages').hidden=false};box.append(a)}
   if(!hits.length){const p=document.createElement('p');p.textContent='No encontré nada.';box.append(p)}
 });
 all('.code').forEach(c=>{
@@ -1146,6 +2949,39 @@ all('.code').forEach(c=>{
   b.onclick=()=>navigator.clipboard.writeText(c.querySelector('pre').textContent).then(()=>b.textContent='Copiado',()=>b.textContent='No se pudo').then(()=>setTimeout(()=>b.textContent='Copiar',1500));
   c.append(b);
 });
+{ // a shape made of pixels, as espvector picks them (ev_draw.c)
+const box=$('#pixels'),W=40,H=24,K=16,shapes=['line','circ','circf','rect','rectf'];
+let kind='line',at=[5,4,33,18],on;
+const bar=document.createElement('div'),cv=document.createElement('canvas'),say=document.createElement('p');
+cv.width=W*K;cv.height=H*K;cv.tabIndex=0;cv.setAttribute('role','img');cv.setAttribute('aria-label','Cuadrícula para dibujar. Con las flechas mueves el final de la forma.');say.setAttribute('aria-live','polite');
+const g=cv.getContext('2d');
+const plot=(x,y)=>{if(x>=0&&x<W&&y>=0&&y<H)on.add(y*W+x)};
+const span=(a,b,y)=>{for(let x=a;x<=b;x++)plot(x,y)};
+const line=(x,y,x1,y1)=>{const dx=Math.abs(x1-x),dy=-Math.abs(y1-y),sx=x<x1?1:-1,sy=y<y1?1:-1;let err=dx+dy;
+  for(;;){plot(x,y);if(x===x1&&y===y1)break;const e=2*err;if(e>=dy){err+=dy;x+=sx}if(e<=dx){err+=dx;y+=sy}}};
+const circle=(cx,cy,r,fill)=>{let x=r,y=0,err=1-r;while(x>=y){
+  for(const[a,b]of[[x,y],[y,x]])for(const s of[1,-1])if(fill)span(cx-a,cx+a,cy+s*b);else{plot(cx+a,cy+s*b);plot(cx-a,cy+s*b)}
+  y++;if(err<0)err+=2*y+1;else{x--;err+=2*(y-x)+1}}};
+const paint=()=>{
+  const[a,b,c,d]=at,x=Math.min(a,c),y=Math.min(b,d),w=Math.abs(c-a)+1,h=Math.abs(d-b)+1,r=Math.round(Math.hypot(c-a,d-b));on=new Set();let call;
+  if(kind==='line'){line(a,b,c,d);call=[a,b,c,d]}
+  else if(kind[0]==='c'){circle(a,b,r,kind==='circf');call=[a,b,r]}
+  else{for(let j=y;j<y+h;j++)if(kind==='rectf'||j===y||j===y+h-1)span(x,x+w-1,j);else{plot(x,j);plot(x+w-1,j)}call=[x,y,w,h]}
+  g.fillStyle='#1a1650';g.fillRect(0,0,cv.width,cv.height);g.fillStyle='#ffd000';
+  for(const n of on)g.fillRect(n%W*K,(n/W|0)*K,K-1,K-1);
+  g.strokeStyle='rgba(255,255,255,.12)';g.lineWidth=1;g.beginPath();for(let i=0;i<=W;i++){g.moveTo(i*K-.5,0);g.lineTo(i*K-.5,cv.height)}for(let i=0;i<=H;i++){g.moveTo(0,i*K-.5);g.lineTo(cv.width,i*K-.5)}g.stroke();
+  const m=v=>(v+.5)*K;g.strokeStyle='#ff50c8';g.lineWidth=3;g.beginPath();
+  if(kind==='line'){g.moveTo(m(a),m(b));g.lineTo(m(c),m(d))}else if(kind[0]==='c')g.arc(m(a),m(b),r*K,0,7);else g.rect(m(x),m(y),(w-1)*K,(h-1)*K);g.stroke();
+  say.innerHTML='';const code=document.createElement('code');code.textContent=kind+'('+call.join(', ')+', YELLOW)';say.append(code,' enciende '+on.size+' píxeles. La línea rosada es la forma ideal.');
+  bar.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===kind));
+};
+for(const s of shapes){const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>{kind=s;at=s[0]==='c'?[20,12,28,12]:[5,4,33,18];paint()};bar.append(b)}
+const cell=e=>{const q=cv.getBoundingClientRect(),k=(v,n)=>Math.max(0,Math.min(n-1,v));return[k(Math.floor((e.clientX-q.left)/q.width*W),W),k(Math.floor((e.clientY-q.top)/q.height*H),H)]};
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);const p=cell(e);at=[...p,...p];paint()};
+cv.onpointermove=e=>{if(cv.hasPointerCapture(e.pointerId)){at.splice(2,2,...cell(e));paint()}};
+cv.onkeydown=e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(m){e.preventDefault();at[2]=Math.max(0,Math.min(W-1,at[2]+m[0]));at[3]=Math.max(0,Math.min(H-1,at[3]+m[1]));paint()}};
+box.append(bar,cv,say);paint();
+}
 }
 </script>
 </body>
