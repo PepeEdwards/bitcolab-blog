@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Crea juegos en BitOS</title>
+<meta name="claude:search" content="Wiki en español para aprender a programar juegos en la consola BitOS, para niños de 12 a 15 años. Explica paso a paso un explorador por pantallas, un juego de plataformas y una carrera, con todas las funciones del motor, ejemplos de código y soluciones a errores. Tiene menú lateral, buscador e imágenes de pixel art.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Jersey+10&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1433);--ink:light-dark(#14213f,#eaf0ff);--sky:light-dark(#44ccee,#112266);
+--soft:light-dark(#e4f7fc,#16245a);--line:light-dark(#b9e3ee,#2a3c80);--link:light-dark(#1a56bd,#6fdcf5);--hot:#ffdd33;--title:light-dark(#112266,#fff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}
+h1,h2,.brand{font-family:"Jersey 10",Nunito,sans-serif;font-weight:400;color:var(--title);line-height:1.1}
+h1{font-size:clamp(44px,6vw,60px);margin:0 0 18px}
+h2{font-size:38px;margin:46px 0 12px}
+h3{font-size:19px;font-weight:800;margin:34px 0 6px;line-height:1.3;overflow-wrap:anywhere}
+img{max-width:100%;image-rendering:pixelated;vertical-align:middle}
+#hero{background:var(--sky);overflow:hidden}
+#hero .in{max-width:1180px;margin:auto;padding:clamp(28px,5vw,56px) 20px 0}
+#hero h1{font-size:clamp(56px,9vw,92px);margin:0}
+#hero p{max-width:34em;margin:12px 0 22px;font-size:19px;color:var(--title)}
+#hero a{display:inline-block;background:var(--hot);color:#112266;font-weight:800;padding:12px 24px;text-decoration:none;border-radius:6px;box-shadow:0 4px 0 #b98a00}
+#hero .level{height:240px;background:url(img/stompy-strip.png) 0 100%/1920px 240px repeat-x;image-rendering:pixelated}
+@media(prefers-reduced-motion:no-preference){#hero .level{animation:go 70s linear infinite}@keyframes go{to{background-position:-1920px 100%}}}
+.wrap{max-width:1180px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:48px;padding:32px 20px 70px}
+nav{position:sticky;top:20px;align-self:start}
+.brand{font-size:34px;display:block;text-decoration:none;margin-bottom:12px}
+nav .page{display:block;padding:9px 12px;border-radius:6px;text-decoration:none;color:var(--ink);font-weight:700}
+nav .page:hover{background:var(--soft)}
+nav .page[aria-current]{background:var(--sky);color:var(--title)}
+#q{width:100%;font:16px Nunito,sans-serif;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);margin-bottom:10px}
+#found a{display:block;padding:7px 12px;text-decoration:none;font-size:15px}
+#found p{padding:0 12px;margin:6px 0}
+main section{display:none}main section.on{display:block}
+main p,main li{max-width:70ch}
+main p>img:only-child{display:block;width:min(100%,560px);border-radius:8px;margin:18px 0}
+main p>img.wide{width:100%}
+.scroll{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+code{font:.9em/1.5 ui-monospace,Consolas,monospace;background:var(--soft);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+.code{position:relative;margin:16px 0;max-width:620px}
+.code pre{margin:0;background:#0d1540;color:#f2f5ff;padding:18px;border-radius:8px;overflow-x:auto}
+.code code{background:none;padding:0;font-size:15px;overflow-wrap:normal}
+.code button{position:absolute;top:8px;right:8px;min-height:36px;padding:0 12px;border:0;border-radius:6px;background:#2b3a80;color:#fff;font:700 14px Nunito,sans-serif;cursor:pointer}
+.k,.kn,.ow,.kc{color:#ff8fb8}.s,.s1,.s2{color:#ffc27a}.si{color:#ffdd33}.mi,.mf{color:#ffdd33}.c1{color:#a3b1dc}.nf{color:#7ff0c0}.bi{color:#6fdcf5}.up{color:#b7a4ff}
+.next{display:inline-block;margin-top:44px;font-weight:800;padding:12px 20px;background:var(--soft);border-radius:6px;text-decoration:none}
+#inicio>h1,#inicio>h1+p{display:none}
+#inicio table,#inicio tbody{display:block}#inicio thead{display:none}
+#inicio tbody{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+#inicio td{display:block;border:0;padding:0 0 8px}
+#inicio td:nth-child(2){font-weight:800;font-size:19px}
+#inicio td img{width:100%;border-radius:8px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+footer{border-top:1px solid var(--line);padding:20px;text-align:center;font-size:15px}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr);gap:20px}nav{position:static}.pages{display:flex;overflow-x:auto;gap:4px}nav .page{flex:none}}
+@media(max-width:600px){#inicio tbody{grid-template-columns:minmax(0,1fr)}main table{font-size:15px}}
+</style>
+</head>
+<body>
+<header id="hero"><div class="in"><h1>Crea tus juegos</h1><p>Aprende a programar un explorador, un juego de saltos y una carrera en tu consola BitOS.</p><a href="#start">Hacer mi primer juego</a></div><div class="level" role="img" aria-label="Un nivel de Stompy"></div></header>
+<div class="wrap">
+<nav aria-label="Páginas"><a class="brand" href="#inicio">BitOS</a><input id="q" type="search" placeholder="Buscar" aria-label="Buscar en la wiki"><div id="found" aria-live="polite"></div><div class="pages"><a class="page" href="#inicio">Inicio</a><a class="page" href="#start">Tu primer juego</a><a class="page" href="#ideas">Las ideas</a><a class="page" href="#wonder">Wonder</a><a class="page" href="#stompy">Stompy</a><a class="page" href="#racer">Racer</a><a class="page" href="#functions">Todas las funciones</a><a class="page" href="#help">Si algo falla</a></div></nav>
+<main><section id="inicio">
+<h1>Crea tus juegos en BitOS</h1>
+<p>Aquí aprendes a programar juegos en tu consola, paso a paso. No hace falta saber programar: empieza por
+<a href="#start">Tu primer juego</a> y elige después el que más te guste.</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Juego</th>
+<th>Qué aprendes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="img/wonder-gate.png" alt="Wonder" /></td>
+<td><a href="#wonder">Wonder, el explorador</a></td>
+<td>Un mundo visto desde arriba que se recorre pantalla por pantalla</td>
+</tr>
+<tr>
+<td><img src="img/stompy-title.png" alt="Stompy" /></td>
+<td><a href="#stompy">Stompy, el de saltos</a></td>
+<td>Correr, saltar, juntar monedas, ganar poderes y aplastar enemigos</td>
+</tr>
+<tr>
+<td><img src="img/racer.png" alt="Racer" /></td>
+<td><a href="#racer">Racer, la carrera</a></td>
+<td>Un camino que no termina nunca, con cosas que esquivar</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los tres ya están en tu consola, en el menú de apps. Juégalos primero: es más fácil programar algo que ya
+jugaste.</p>
+<h2 id="inicio-las-paginas">Las páginas</h2>
+<ol>
+<li><a href="#start">Tu primer juego</a>: del proyecto copiado a un personaje que camina, en diez minutos.</li>
+<li><a href="#ideas">Las ideas</a>: pantalla, variables, actores y mapa. Lo que usan todos los juegos.</li>
+<li><a href="#wonder">Wonder</a>, <a href="#stompy">Stompy</a> y <a href="#racer">Racer</a>: un juego completo en cada una.</li>
+<li><a href="#functions">Todas las funciones</a>: qué hace cada una, con un ejemplo.</li>
+<li><a href="#help">Si algo falla</a>: los errores más comunes y cómo se arreglan.</li>
+</ol>
+</section>
+<section id="start">
+<h1>Tu primer juego</h1>
+<p>Vamos a hacer un personaje que camina por un bosque. El código es muy corto.</p>
+<h2 id="start-1-copia-un-juego">1. Copia un juego</h2>
+<p>Los dibujos y el mapa ya están hechos en <strong>Wonder</strong>, así que partimos de una copia. Abre CodeLab y escribe en el
+terminal:</p>
+<div class="code"><pre><code>copy wonder Mi isla
+</code></pre></div><p><img src="img/ui-terminal.png" alt="El terminal de CodeLab" /></p>
+<p>Ahora tienes un proyecto tuyo, <code>mi_isla</code>. Puedes cambiar todo lo que quieras: el juego original no se toca.</p>
+<h2 id="start-2-abre-el-codigo">2. Abre el código</h2>
+<p>Escribe <code>edit</code>. Aparece el código de Wonder. Bórralo y escribe esto:</p>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="bi">walk</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="bi">mapdraw</span><span class="p">()</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+</code></pre></div><p>Los espacios al comienzo de cada línea importan: son cuatro. La tecla <strong>Tab</strong> los pone por ti.</p>
+<h2 id="start-3-ejecutalo">3. Ejecútalo</h2>
+<p>Pulsa <strong>MENU</strong> y elige <strong>Run</strong>. Mueve la palanca: ¡el personaje camina! Para volver al código, pulsa MENU y elige
+Salir.</p>
+<p><img src="img/wonder.png" alt="Wonder" /></p>
+<h2 id="start-4-que-dice-ese-codigo">4. ¿Qué dice ese código?</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Línea</th>
+<th>Qué significa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hero = actor(230, 160, sprite=&quot;hero&quot;)</code></td>
+<td>Crea un personaje en ese punto, con el dibujo llamado <code>hero</code></td>
+</tr>
+<tr>
+<td><code>def update():</code></td>
+<td>Lo que <strong>pasa</strong> en el juego, 59 veces por segundo</td>
+</tr>
+<tr>
+<td><code>walk(hero)</code></td>
+<td>El personaje camina con la palanca</td>
+</tr>
+<tr>
+<td><code>def draw():</code></td>
+<td>Lo que <strong>se ve</strong> en la pantalla</td>
+</tr>
+<tr>
+<td><code>cls(GREEN)</code></td>
+<td>Pinta todo de verde</td>
+</tr>
+<tr>
+<td><code>camera_room(hero, 8)</code></td>
+<td>Mira la parte del mapa donde está el personaje</td>
+</tr>
+<tr>
+<td><code>mapdraw()</code></td>
+<td>Dibuja el mapa</td>
+</tr>
+<tr>
+<td><code>show(hero)</code></td>
+<td>Dibuja al personaje</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="start-5-cambialo">5. Cámbialo</h2>
+<p>Prueba estos cambios, uno a la vez:</p>
+<ul>
+<li>Que corra: <code>walk(hero, 3)</code>.</li>
+<li>Que sea de noche: <code>cls(NAVY)</code>.</li>
+<li>Que parta en otro lugar: cambia los números de <code>actor</code>.</li>
+<li>Que tenga otra cara: abre el editor de dibujos (el botón de la esquina superior derecha) y píntalo.</li>
+</ul>
+<p>¿Notaste que atraviesa los árboles? Eso se arregla con una línea en <a href="#wonder">Wonder</a>.</p>
+<a class="next" href="#ideas">Sigue: Las ideas</a></section>
+<section id="ideas">
+<h1>Las ideas que usan todos los juegos</h1>
+<p>Léela una vez y vuelve cuando algo no se entienda.</p>
+<h2 id="ideas-la-pantalla">La pantalla</h2>
+<p>La pantalla de un juego mide <strong>160 píxeles de ancho y 120 de alto</strong>. Cada punto tiene dos números:</p>
+<ul>
+<li><code>x</code> dice qué tan a la <strong>derecha</strong> está. El borde izquierdo es 0.</li>
+<li><code>y</code> dice qué tan <strong>abajo</strong> está. El borde de arriba es 0.</li>
+</ul>
+<p>Ojo: <code>y</code> crece hacia <strong>abajo</strong>. Para subir hay que restar.</p>
+<h2 id="ideas-update-y-draw">Update y draw</h2>
+<p>Un juego es como una película: se dibuja entero 59 veces por segundo. Cada una de esas veces es una <strong>vuelta</strong>, y en
+cada vuelta la consola llama a dos funciones tuyas:</p>
+<ul>
+<li><code>update()</code>: mueve las cosas y decide qué pasa.</li>
+<li><code>draw()</code>: dibuja cómo quedó todo.</li>
+</ul>
+<p>También puedes tener <code>init()</code>, que corre una sola vez, al comenzar.</p>
+<h2 id="ideas-variables-y-global">Variables y global</h2>
+<p>Una variable es una caja con nombre: <code>coins = 0</code> guarda un cero en la caja <code>coins</code>.</p>
+<p>Para <strong>cambiar</strong> una caja dentro de una función hay que avisar con <code>global</code>:</p>
+<div class="code"><pre><code><span class="n">coins</span> <span class="o">=</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">coins</span>
+    <span class="k">if</span> <span class="bi">btnp</span><span class="p">(</span><span class="up">A</span><span class="p">):</span>
+        <span class="n">coins</span> <span class="o">+=</span> <span class="mi">1</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;coins </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">coins</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="mi">10</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
+</code></pre></div><p><code>%d</code> es un hueco donde va el número. Con A sumas una moneda.</p>
+<h2 id="ideas-actores">Actores</h2>
+<p>Un <strong>actor</strong> es algo que vive en el juego: un héroe, un monstruo, un auto.</p>
+<div class="code"><pre><code><span class="n">slime</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">40</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="bi">move</span><span class="p">(</span><span class="n">slime</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">slime</span><span class="p">)</span>
+</code></pre></div><p>Un actor guarda sus datos con un punto:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Qué es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slime.x</code>, <code>slime.y</code></td>
+<td>Dónde está</td>
+</tr>
+<tr>
+<td><code>slime.dx</code>, <code>slime.dy</code></td>
+<td>Cuánto avanza a la derecha y hacia abajo en cada vuelta</td>
+</tr>
+<tr>
+<td><code>slime.sprite</code></td>
+<td>El nombre de su dibujo</td>
+</tr>
+<tr>
+<td><code>slime.pics</code></td>
+<td>Cuántos dibujos tiene para caminar, uno al lado del otro</td>
+</tr>
+<tr>
+<td><code>slime.flip</code></td>
+<td><code>True</code> si mira a la izquierda</td>
+</tr>
+</tbody>
+</table></div>
+<p>Puedes inventar los tuyos: <code>slime.angry = True</code>.</p>
+<h2 id="ideas-dibujos-con-nombre">Dibujos con nombre</h2>
+<p><img src="img/ui-pixel.png" alt="El editor de dibujos" /></p>
+<p>En el editor de dibujos (<strong>Pixel Art</strong>):</p>
+<ol>
+<li>Elige el tamaño con la tecla que dice <code>8</code>, <code>16</code> o <code>32</code>. El héroe es de 16 y las monedas, de 8.</li>
+<li>Pinta. El color de arriba a la izquierda es transparente.</li>
+<li>Toca la barra de arriba y ponle un <strong>nombre</strong>. Con ese nombre lo usas en el código.</li>
+</ol>
+<p>En <strong>MENU → Biblioteca de arte</strong> hay dibujos listos para copiar.</p>
+<h2 id="ideas-el-mapa">El mapa</h2>
+<p><img src="img/ui-map.png" class="wide" alt="El editor de mapas" /></p>
+<p>El mapa es una grilla enorme donde pones tus dibujos, como baldosas en un piso. El editor se abre desde el botón de
+la esquina superior derecha. Lo que pongas ahí es lo que el juego muestra con <code>mapdraw()</code>.</p>
+<p>Cada celda mide 8 píxeles: un dibujo de 16 ocupa 2 celdas de ancho y 2 de alto.</p>
+<p>El juego sabe qué hay en el mapa:</p>
+<ul>
+<li><code>walls(&quot;tree&quot;, &quot;wall&quot;)</code>: los árboles y los muros son paredes.</li>
+<li><code>take(hero, &quot;coin&quot;)</code>: ¿tocó una moneda? Entonces sácala del mapa.</li>
+<li><code>spawn(&quot;slime&quot;)</code>: convierte cada slime del mapa en un monstruo que se mueve.</li>
+</ul>
+<h2 id="ideas-escenas">Escenas</h2>
+<p>Un juego tiene una portada, el juego y un final. Cada parte es una <strong>escena</strong>:</p>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">init</span><span class="p">():</span>
+    <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;title&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update_title</span><span class="p">():</span>
+    <span class="k">if</span> <span class="bi">btnp</span><span class="p">(</span><span class="up">A</span><span class="p">):</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;play&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_title</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;MI JUEGO&quot;</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_play</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;jugando&quot;</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+</code></pre></div><p><code>scene(&quot;play&quot;)</code> hace que desde ahí corran <code>update_play()</code> y <code>draw_play()</code>. Si una escena no tiene la suya, corre
+<code>update()</code> o <code>draw()</code>.</p>
+<a class="next" href="#wonder">Sigue: Wonder</a></section>
+<section id="wonder">
+<h1>Wonder, el explorador</h1>
+<p><img src="img/wonder-title.png" alt="La portada de Wonder" /></p>
+<p>Un mundo grande que se ve por pantallas. Cuando el héroe sale por un lado, aparece el lugar que sigue. Hay que
+encontrar 8 gemas.</p>
+<p>Parte con una copia: <code>copy wonder Mi isla</code>. En cada paso, borra el código y escribe el nuevo.</p>
+<h2 id="wonder-los-dibujos">Los dibujos</h2>
+<p><img src="img/wonder-sprites.png" alt="Los dibujos de Wonder" /></p>
+<p>Se llaman, en orden: <code>hero</code>, <code>tree</code>, <code>autumn</code>, <code>wall</code>, <code>gate</code>, <code>water</code>, <code>sand</code>, <code>gem</code>, <code>key</code>,
+<code>heart</code>, <code>slime</code> y <code>ghost</code>. Hay además una casa, <code>house</code>, y dos dibujos del héroe: <code>hero_up</code> (de espaldas) y <code>hero_down</code>
+(de frente). El juego los usa solos cuando el héroe sube o baja.</p>
+<p>Todos salen de la <strong>biblioteca de arte</strong> de la consola: en el editor de dibujos, MENU → Biblioteca de arte. Ahí hay
+muchos más para tu juego.</p>
+<h2 id="wonder-el-mapa">El mapa</h2>
+<p><img src="img/wonder-map.png" class="wide" alt="El mapa completo" /></p>
+<p>Este es el mapa entero. Cada rectángulo es una <strong>sala</strong>: lo que cabe en una pantalla. Para que el héroe pase de una
+a otra, deja un hueco entre los árboles en <strong>los dos lados</strong> del borde.</p>
+<p>Una sala mide <strong>20 celdas de ancho y 14 de alto</strong> (arriba queda una franja para el puntaje). La segunda sala empieza
+en la columna 20 y la tercera en la 40.</p>
+<h2 id="wonder-paso-1-un-heroe-en-el-mundo">Paso 1: un héroe en el mundo</h2>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">3</span>  <span class="c1"># tres dibujos: camina</span>
+
+<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;autumn&quot;</span><span class="p">,</span> <span class="s2">&quot;house&quot;</span><span class="p">,</span> <span class="s2">&quot;gate&quot;</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;wall&quot;</span><span class="p">,</span> <span class="s2">&quot;water&quot;</span><span class="p">,</span> <span class="s2">&quot;waves&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="bi">walk</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="bi">mapdraw</span><span class="p">()</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+</code></pre></div><p>Pruébalo y sal por un costado. La función importante es <strong><code>camera_room</code></strong>: mira la sala del héroe y, cuando sale,
+desliza la vista a la siguiente. El <code>8</code> son los píxeles libres arriba.</p>
+<p><code>walls</code> dice qué dibujos son paredes. Saca <code>&quot;water&quot;</code> de la lista y podrás caminar sobre el agua.</p>
+<h2 id="wonder-paso-2-las-gemas">Paso 2: las gemas</h2>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">gems</span> <span class="o">=</span> <span class="mi">0</span>
+
+<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;autumn&quot;</span><span class="p">,</span> <span class="s2">&quot;house&quot;</span><span class="p">,</span> <span class="s2">&quot;gate&quot;</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;wall&quot;</span><span class="p">,</span> <span class="s2">&quot;water&quot;</span><span class="p">,</span> <span class="s2">&quot;waves&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">gems</span>
+    <span class="bi">walk</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;gem&quot;</span><span class="p">):</span>
+        <span class="n">gems</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">&quot;C6&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="bi">mapdraw</span><span class="p">()</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">camera</span><span class="p">()</span>
+    <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;gems </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">gems</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="up">YELLOW</span><span class="p">)</span>
+</code></pre></div><p><code>take(hero, &quot;gem&quot;)</code> pregunta: ¿el héroe toca una gema? Si la toca, la saca del mapa y contesta que sí.</p>
+<p><code>camera()</code> sin números devuelve la vista al comienzo, para que el puntaje quede quieto.</p>
+<h2 id="wonder-paso-3-los-monstruos">Paso 3: los monstruos</h2>
+<p>Los monstruos se ponen <strong>en el mapa</strong>, como cualquier dibujo. El código los despierta:</p>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">230</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">hearts</span> <span class="o">=</span> <span class="mi">3</span>
+<span class="n">safe</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># vueltas sin daño</span>
+
+<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;autumn&quot;</span><span class="p">,</span> <span class="s2">&quot;house&quot;</span><span class="p">,</span> <span class="s2">&quot;gate&quot;</span><span class="p">)</span>
+<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;wall&quot;</span><span class="p">,</span> <span class="s2">&quot;water&quot;</span><span class="p">,</span> <span class="s2">&quot;waves&quot;</span><span class="p">)</span>
+<span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pics</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+<span class="n">ghosts</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;ghost&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="bi">walk</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">patrol</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
+    <span class="bi">chase</span><span class="p">(</span><span class="n">ghosts</span><span class="p">,</span> <span class="n">hero</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span>
+    <span class="n">get_hurt</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">get_hurt</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">hearts</span><span class="p">,</span> <span class="n">safe</span>
+    <span class="k">if</span> <span class="n">safe</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">safe</span> <span class="o">-=</span> <span class="mi">1</span>
+    <span class="k">elif</span> <span class="n">in_danger</span><span class="p">():</span>
+        <span class="n">hearts</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="n">safe</span> <span class="o">=</span> <span class="mi">60</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">in_danger</span><span class="p">():</span>
+    <span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">return</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">ghosts</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+    <span class="bi">mapdraw</span><span class="p">()</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">ghosts</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">safe</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="bi">anim</span><span class="p">(</span><span class="mi">4</span><span class="p">):</span>
+        <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">camera</span><span class="p">()</span>
+    <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">8</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;hearts </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">hearts</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="up">WHITE</span><span class="p">)</span>
+</code></pre></div><ul>
+<li><code>spawn(&quot;slime&quot;, dx=0.5)</code> saca del mapa todos los slimes y te da una <strong>lista</strong> de actores.</li>
+<li><code>patrol(slimes)</code> los hace ir y volver. Con <code>dx</code> van de lado; con <code>dy</code>, hacia arriba y abajo.</li>
+<li><code>chase(ghosts, hero, 0.4)</code> los hace perseguir al héroe.</li>
+<li><code>safe</code> evita perder todos los corazones de una vez: después de un golpe hay 60 vueltas (un segundo) sin daño.</li>
+</ul>
+<p>Todavía no se pierde nunca: eso lo hacen las escenas del paso 5.</p>
+<h2 id="wonder-paso-4-la-llave-y-la-puerta">Paso 4: la llave y la puerta</h2>
+<p>Al código del paso 3 agrégale <code>keys = 0</code> arriba, y que <code>update()</code> quede así:</p>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">keys</span>
+    <span class="bi">walk</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">patrol</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
+    <span class="bi">chase</span><span class="p">(</span><span class="n">ghosts</span><span class="p">,</span> <span class="n">hero</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span>
+    <span class="n">get_hurt</span><span class="p">()</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;key&quot;</span><span class="p">):</span>
+        <span class="n">keys</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">if</span> <span class="n">keys</span> <span class="o">&gt;</span> <span class="mi">0</span> <span class="ow">and</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;gate&quot;</span><span class="p">):</span>
+        <span class="n">keys</span> <span class="o">-=</span> <span class="mi">1</span>
+</code></pre></div><p>La puerta es una pared, pero <code>take</code> también ve lo que está <strong>justo al lado</strong>. Con una llave, la puerta desaparece.</p>
+<p><img src="img/wonder-gate.png" alt="La puerta" /></p>
+<h2 id="wonder-paso-5-portada-y-final">Paso 5: portada y final</h2>
+<p>El juego terminado está en la consola: en el terminal, escribe <code>load wonder</code> y después <code>edit</code>. Busca ahí:</p>
+<ul>
+<li><code>start()</code>: deja todo como al principio. <code>map_load()</code> trae de vuelta el mapa, con sus gemas y sus monstruos.</li>
+<li><code>scene(&quot;title&quot;)</code>, <code>scene(&quot;play&quot;)</code>, <code>scene(&quot;win&quot;)</code> y <code>scene(&quot;lose&quot;)</code>: las partes del juego.</li>
+</ul>
+<h2 id="wonder-tu-turno">Tu turno</h2>
+<ol>
+<li><strong>Fácil:</strong> dibuja una sala nueva a la derecha del mapa. Solo hay que pintar: el código no cambia.</li>
+<li><strong>Medio:</strong> un corazón escondido detrás de una segunda puerta, con su llave.</li>
+<li><strong>Difícil:</strong> una cueva. Haz otro mapa en el editor (el botón <code>+</code>) y llámalo <code>cave</code>. Cuando el héroe toque un
+dibujo <code>door</code>, usa <code>map_load(&quot;cave&quot;)</code>, mueve al héroe y vuelve a llamar a <code>spawn</code>.</li>
+</ol>
+<a class="next" href="#stompy">Sigue: Stompy</a></section>
+<section id="stompy">
+<h1>Stompy, el de saltos</h1>
+<p><img src="img/stompy-title.png" alt="La portada de Stompy" /></p>
+<p>Corre, salta, junta monedas y cae encima de los slimes. La gema da doble salto y la estrella te hace
+invencible.</p>
+<p>Parte con una copia: <code>copy stompy Mi salto</code>. En cada paso, borra el código y escribe el nuevo.</p>
+<h2 id="stompy-los-dibujos">Los dibujos</h2>
+<p><img src="img/stompy-sprites.png" alt="Los dibujos de Stompy" /></p>
+<p>Se llaman, en orden: <code>hero</code>, <code>hero_jump</code>, <code>grass</code>, <code>dirt</code>, <code>ledge</code>, <code>coin</code>, <code>gem</code>, <code>star</code>, <code>slime</code>,
+<code>spikes</code> y <code>door</code>. <code>hero_jump</code> es el héroe en el aire: el juego lo usa solo.</p>
+<p>Todos salen de la <strong>biblioteca de arte</strong> de la consola: en el editor de dibujos, MENU → Biblioteca de arte. Ahí hay
+muchos más para tu juego.</p>
+<h2 id="stompy-el-nivel">El nivel</h2>
+<p><img src="img/stompy-map.png" class="wide" alt="El nivel completo" /></p>
+<p>El nivel es una franja larga del mapa: 15 celdas de alto y todo el ancho que quieras. La cámara se detiene sola donde
+termina lo que dibujaste.</p>
+<h2 id="stompy-paso-1-correr-y-saltar">Paso 1: correr y saltar</h2>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">8</span>
+
+<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;grass&quot;</span><span class="p">,</span> <span class="s2">&quot;dirt&quot;</span><span class="p">,</span> <span class="s2">&quot;ledge&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="bi">run_and_jump</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">camera_follow</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">mapdraw</span><span class="p">()</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+</code></pre></div><p>Ya es un juego de plataformas. <strong><code>run_and_jump</code></strong> hace todo lo difícil: correr, caer, chocar y saltar con A. Si
+sueltas A pronto, el salto es más corto.</p>
+<p>Cambia sus números:</p>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th>Qué pasa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>run_and_jump(hero, speed=3)</code></td>
+<td>Corre el doble de rápido</td>
+</tr>
+<tr>
+<td><code>run_and_jump(hero, jump=6)</code></td>
+<td>Salta más alto</td>
+</tr>
+<tr>
+<td><code>run_and_jump(hero, jumps=2)</code></td>
+<td>Puede saltar otra vez en el aire</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong><code>camera_follow</code></strong> hace que la vista siga al héroe.</p>
+<h2 id="stompy-paso-2-monedas-y-la-gema">Paso 2: monedas y la gema</h2>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">8</span>
+<span class="n">coins</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">jumps</span> <span class="o">=</span> <span class="mi">1</span>
+
+<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;grass&quot;</span><span class="p">,</span> <span class="s2">&quot;dirt&quot;</span><span class="p">,</span> <span class="s2">&quot;ledge&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="bi">run_and_jump</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">jumps</span><span class="o">=</span><span class="n">jumps</span><span class="p">)</span>
+    <span class="n">collect</span><span class="p">()</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">collect</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">coins</span><span class="p">,</span> <span class="n">jumps</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;coin&quot;</span><span class="p">):</span>
+        <span class="n">coins</span> <span class="o">+=</span> <span class="mi">1</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">&quot;C6&quot;</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;gem&quot;</span><span class="p">):</span>
+        <span class="n">jumps</span> <span class="o">=</span> <span class="mi">2</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">&quot;G5&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">camera_follow</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">mapdraw</span><span class="p">()</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">camera</span><span class="p">()</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;coins </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">coins</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
+</code></pre></div><p>Un <strong>poder</strong> es solo una variable que cambia. La gema cambia <code>jumps</code> de 1 a 2, y listo.</p>
+<h2 id="stompy-paso-3-los-enemigos">Paso 3: los enemigos</h2>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<span class="n">hero</span><span class="o">.</span><span class="n">pics</span> <span class="o">=</span> <span class="mi">8</span>
+
+<span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;grass&quot;</span><span class="p">,</span> <span class="s2">&quot;dirt&quot;</span><span class="p">,</span> <span class="s2">&quot;ledge&quot;</span><span class="p">)</span>
+<span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=-</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pics</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="bi">run_and_jump</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">patrol</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bi">stomp</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
+        <span class="bi">note</span><span class="p">(</span><span class="s2">&quot;C5&quot;</span><span class="p">,</span> <span class="mi">80</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">hero</span><span class="o">.</span><span class="n">y</span> <span class="o">&gt;</span> <span class="mi">120</span><span class="p">:</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">camera_follow</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">mapdraw</span><span class="p">()</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update_lose</span><span class="p">():</span>
+    <span class="k">pass</span>  <span class="c1"># no pasa nada</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_lose</span><span class="p">():</span>
+    <span class="n">draw</span><span class="p">()</span>
+    <span class="bi">camera</span><span class="p">()</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;OUCH!&quot;</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="up">RED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div><ul>
+<li><code>patrol(slimes)</code>: caminan y se dan vuelta en las paredes <strong>y en los hoyos</strong>.</li>
+<li><code>stomp(hero, slimes)</code>: ¿el héroe <strong>cayó encima</strong> de uno? Ese desaparece y el héroe rebota.</li>
+<li>El orden importa: primero <code>stomp</code> y después <code>touching</code>. Al revés, siempre pierdes.</li>
+<li><code>hero.y &gt; 120</code> es más abajo que la pantalla: se cayó.</li>
+</ul>
+<h2 id="stompy-paso-4-la-estrella">Paso 4: la estrella</h2>
+<p>Un poder que dura un rato es una <strong>cuenta regresiva</strong>. Al código del paso 3 agrégale <code>star = 0</code> arriba, y que
+<code>update()</code> quede así:</p>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">star</span>
+    <span class="bi">run_and_jump</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+    <span class="bi">patrol</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
+    <span class="bi">stomp</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;star&quot;</span><span class="p">):</span>
+        <span class="n">star</span> <span class="o">=</span> <span class="mi">400</span>
+    <span class="k">if</span> <span class="n">star</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">star</span> <span class="o">-=</span> <span class="mi">1</span>
+        <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+</code></pre></div><p>Mientras <code>star</code> sea mayor que cero, <code>take(hero, slimes)</code> elimina al slime que toques. Fíjate: <code>take</code> también funciona
+con una lista.</p>
+<h2 id="stompy-paso-5-ganar">Paso 5: ganar</h2>
+<p>Al final de <code>update()</code>:</p>
+<div class="code"><pre><code>    <span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;door&quot;</span><span class="p">):</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;win&quot;</span><span class="p">)</span>
+</code></pre></div><p><code>touching</code> pregunta lo mismo que <code>take</code>, pero <strong>no saca</strong> la puerta. Falta que escribas <code>draw_win()</code>: cópiala de
+<code>draw_lose()</code> y cambia el texto.</p>
+<p><img src="img/stompy-win.png" alt="Ganaste" /></p>
+<p>El juego terminado está en la consola: en el terminal, escribe <code>load stompy</code> y después <code>edit</code>.</p>
+<h2 id="stompy-tu-turno">Tu turno</h2>
+<ol>
+<li><strong>Fácil:</strong> alarga el nivel en el editor de mapas.</li>
+<li><strong>Medio:</strong> un hongo que deje al héroe más rápido. Pista: una variable <code>fast</code> y <code>speed=fast</code>.</li>
+<li><strong>Difícil:</strong> un segundo nivel. Haz otro mapa llamado <code>level2</code> y, al tocar la puerta, usa <code>map_load(&quot;level2&quot;)</code>,
+devuelve al héroe al comienzo y vuelve a llamar a <code>spawn</code>.</li>
+</ol>
+<a class="next" href="#racer">Sigue: Racer</a></section>
+<section id="racer">
+<h1>Racer, la carrera</h1>
+<p><img src="img/racer-title.png" alt="La portada de Racer" /></p>
+<p>Un camino que no termina. Vienen autos, rocas, monedas y gemas, cada vez más rápido.</p>
+<p>Parte con una copia: <code>copy racer Mi auto</code>. En cada paso, borra el código y escribe el nuevo.</p>
+<h2 id="racer-los-dibujos">Los dibujos</h2>
+<p><img src="img/racer-sprites.png" alt="Los dibujos de Racer" /></p>
+<p>Se llaman, en orden: <code>car</code>, <code>green</code>, <code>pink</code>, <code>bus</code>, <code>rock</code>, <code>coin</code> y <code>gem</code>.</p>
+<p>Todos salen de la <strong>biblioteca de arte</strong> de la consola: en el editor de dibujos, MENU → Biblioteca de arte. Ahí hay
+muchos más para tu juego.</p>
+<h2 id="racer-el-truco">El truco</h2>
+<p>El auto <strong>no avanza</strong>. Lo que se mueve es todo lo demás, hacia la izquierda. Nuestro ojo cree que el auto corre.</p>
+<h2 id="racer-paso-1-el-camino">Paso 1: el camino</h2>
+<div class="code"><pre><code><span class="n">car</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;car&quot;</span><span class="p">)</span>
+<span class="n">distance</span> <span class="o">=</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">distance</span>
+    <span class="n">distance</span> <span class="o">+=</span> <span class="mi">2</span>
+    <span class="bi">steer</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
+    <span class="bi">keep_in</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">56</span><span class="p">,</span> <span class="mi">130</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
+</code></pre></div><ul>
+<li><strong><code>scroll_map(distance, 5)</code></strong> dibuja el mapa corrido, desde la fila 5 hacia abajo. Cuando el mapa se acaba, lo
+repite: con un pedazo de camino tienes un camino infinito.</li>
+<li><code>scroll_map(distance / 4, 0, 5)</code> dibuja solo <strong>5 filas</strong>, desde la 0: los edificios. Como van 4 veces más lento, se ven
+lejos.</li>
+<li><code>rectf(0, 40, 160, 16, GREEN)</code> pinta el pasto.</li>
+<li><code>steer(car)</code> maneja con la palanca.</li>
+<li><code>keep_in(car, 0, 56, 130, 60)</code> no lo deja salir del camino: un rectángulo que empieza en 0, 56 y mide 130 de ancho y
+60 de alto.</li>
+</ul>
+<h2 id="racer-paso-2-lo-que-viene">Paso 2: lo que viene</h2>
+<div class="code"><pre><code><span class="n">LANES</span> <span class="o">=</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="mi">92</span><span class="p">,</span> <span class="mi">108</span><span class="p">)</span>
+<span class="n">CARS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;green&quot;</span><span class="p">,</span> <span class="s2">&quot;pink&quot;</span><span class="p">,</span> <span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;rock&quot;</span><span class="p">]</span>
+
+<span class="n">car</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;car&quot;</span><span class="p">)</span>
+<span class="n">things</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">distance</span> <span class="o">=</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">distance</span>
+    <span class="n">distance</span> <span class="o">+=</span> <span class="mi">2</span>
+    <span class="bi">steer</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
+    <span class="bi">keep_in</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">56</span><span class="p">,</span> <span class="mi">130</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+    <span class="bi">add_ahead</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="n">CARS</span><span class="p">,</span> <span class="n">LANES</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="bi">pass_by</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="n">things</span><span class="p">):</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">things</span><span class="p">)</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update_lose</span><span class="p">():</span>
+    <span class="k">pass</span>  <span class="c1"># no pasa nada</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_lose</span><span class="p">():</span>
+    <span class="n">draw</span><span class="p">()</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;CRASH!&quot;</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="up">RED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div><p>Dos líneas hacen todo:</p>
+<ul>
+<li><strong><code>add_ahead(things, CARS, LANES, 50)</code></strong>: <em>agrega adelante</em>. Pone algo nuevo en la lista <code>things</code>: uno al azar de
+<code>CARS</code>, en una de las pistas de <code>LANES</code>, con por lo menos 50 píxeles libres entre uno y otro.</li>
+<li><strong><code>pass_by(things, 2)</code></strong>: <em>que pasen</em>. Los mueve a todos 2 píxeles a la izquierda. Los que salen de la pantalla se
+van de la lista. Además contesta <strong>cuántos</strong> se fueron: sirve para dar puntos.</li>
+</ul>
+<p>Cambia el <code>50</code> por <code>20</code> y será casi imposible. Con <code>100</code> es un paseo.</p>
+<h2 id="racer-paso-3-cosas-buenas-y-malas">Paso 3: cosas buenas y malas</h2>
+<p>Pon las monedas y la gema, que te salva de un choque, en la misma lista, y mira <strong>qué</strong> chocaste:</p>
+<div class="code"><pre><code><span class="n">LANES</span> <span class="o">=</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="mi">92</span><span class="p">,</span> <span class="mi">108</span><span class="p">)</span>
+<span class="n">CARS</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;green&quot;</span><span class="p">,</span> <span class="s2">&quot;pink&quot;</span><span class="p">,</span> <span class="s2">&quot;bus&quot;</span><span class="p">,</span> <span class="s2">&quot;rock&quot;</span><span class="p">]</span>
+<span class="n">GOOD</span> <span class="o">=</span> <span class="p">[</span><span class="s2">&quot;coin&quot;</span><span class="p">,</span> <span class="s2">&quot;coin&quot;</span><span class="p">,</span> <span class="s2">&quot;gem&quot;</span><span class="p">]</span>
+
+<span class="n">car</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="mi">76</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;car&quot;</span><span class="p">)</span>
+<span class="n">things</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="n">shield</span> <span class="o">=</span> <span class="kc">False</span>
+<span class="n">coins</span> <span class="o">=</span> <span class="mi">0</span>
+<span class="n">distance</span> <span class="o">=</span> <span class="mi">0</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">distance</span>
+    <span class="n">distance</span> <span class="o">+=</span> <span class="mi">2</span>
+    <span class="bi">steer</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
+    <span class="bi">keep_in</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">56</span><span class="p">,</span> <span class="mi">130</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+    <span class="bi">add_ahead</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="n">CARS</span> <span class="o">+</span> <span class="n">GOOD</span><span class="p">,</span> <span class="n">LANES</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="bi">pass_by</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">hit</span> <span class="o">=</span> <span class="bi">take</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="n">things</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">hit</span><span class="p">:</span>
+        <span class="n">crash</span><span class="p">(</span><span class="n">hit</span><span class="o">.</span><span class="n">sprite</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">crash</span><span class="p">(</span><span class="n">name</span><span class="p">):</span>
+    <span class="k">global</span> <span class="n">coins</span><span class="p">,</span> <span class="n">shield</span>
+    <span class="k">if</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;coin&quot;</span><span class="p">:</span>
+        <span class="n">coins</span> <span class="o">+=</span> <span class="mi">1</span>
+    <span class="k">elif</span> <span class="n">name</span> <span class="o">==</span> <span class="s2">&quot;gem&quot;</span><span class="p">:</span>
+        <span class="n">shield</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">elif</span> <span class="n">shield</span><span class="p">:</span>
+        <span class="n">shield</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw</span><span class="p">():</span>
+    <span class="bp">cls</span><span class="p">(</span><span class="up">SKY</span><span class="p">)</span>
+    <span class="bi">rectf</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">160</span><span class="p">,</span> <span class="mi">16</span><span class="p">,</span> <span class="up">GREEN</span><span class="p">)</span>
+    <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">things</span><span class="p">)</span>
+    <span class="bi">show</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;coins </span><span class="si">%d</span><span class="s2">&quot;</span> <span class="o">%</span> <span class="n">coins</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="up">NAVY</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">update_lose</span><span class="p">():</span>
+    <span class="k">pass</span>  <span class="c1"># no pasa nada</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">draw_lose</span><span class="p">():</span>
+    <span class="n">draw</span><span class="p">()</span>
+    <span class="bi">text_center</span><span class="p">(</span><span class="s2">&quot;CRASH!&quot;</span><span class="p">,</span> <span class="mi">14</span><span class="p">,</span> <span class="up">RED</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div><p><code>take(car, things)</code> saca de la lista lo que chocaste y te lo entrega. <code>hit.sprite</code> es el nombre de su dibujo.</p>
+<p>En <code>GOOD</code> hay dos monedas y una gema: las monedas salen el doble.</p>
+<h2 id="racer-paso-4-cada-vez-mas-rapido">Paso 4: cada vez más rápido</h2>
+<p>Agrega <code>speed = 2</code> arriba, y que <code>update()</code> quede así:</p>
+<div class="code"><pre><code><span class="k">def</span><span class="w"> </span><span class="nf">update</span><span class="p">():</span>
+    <span class="k">global</span> <span class="n">distance</span><span class="p">,</span> <span class="n">speed</span>
+    <span class="n">distance</span> <span class="o">+=</span> <span class="n">speed</span>
+    <span class="n">speed</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="n">speed</span> <span class="o">+</span> <span class="mf">0.002</span><span class="p">)</span>
+    <span class="bi">steer</span><span class="p">(</span><span class="n">car</span><span class="p">)</span>
+    <span class="bi">keep_in</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">56</span><span class="p">,</span> <span class="mi">130</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+    <span class="bi">add_ahead</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="n">CARS</span> <span class="o">+</span> <span class="n">GOOD</span><span class="p">,</span> <span class="n">LANES</span><span class="p">,</span> <span class="mi">50</span><span class="p">)</span>
+    <span class="bi">pass_by</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="n">speed</span><span class="p">)</span>
+    <span class="n">hit</span> <span class="o">=</span> <span class="bi">take</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="n">things</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">hit</span><span class="p">:</span>
+        <span class="n">crash</span><span class="p">(</span><span class="n">hit</span><span class="o">.</span><span class="n">sprite</span><span class="p">)</span>
+</code></pre></div><p><code>min(5, ...)</code> elige el número más chico: la velocidad nunca pasa de 5.</p>
+<p>El juego terminado está en la consola: en el terminal, escribe <code>load racer</code> y después <code>edit</code>.</p>
+<p><img src="img/racer.png" alt="Racer" /></p>
+<h2 id="racer-tu-turno">Tu turno</h2>
+<ol>
+<li><strong>Fácil:</strong> copia otro auto de la biblioteca de arte, ponle nombre y agrégala a <code>CARS</code>.</li>
+<li><strong>Medio:</strong> un punto por cada cosa que esquives: <code>score += pass_by(things, speed)</code>.</li>
+<li><strong>Difícil:</strong> conviértelo en una nave. Dibuja estrellas en el mapa, cambia <code>cls(SKY)</code> por <code>cls(BLACK)</code>, saca
+<code>keep_in</code> y que vengan meteoritos.</li>
+</ol>
+<a class="next" href="#functions">Sigue: Todas las funciones</a></section>
+<section id="functions">
+<h1>Todas las funciones</h1>
+<p>Primero las que hacen juegos casi solas; al final, una lista corta del resto. En los ejemplos, <code>hero</code> es un actor:
+<code>hero = actor(16, 80, sprite=&quot;hero&quot;)</code>.</p>
+<h2 id="functions-cual-necesito">¿Cuál necesito?</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Quiero…</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>un personaje</td>
+<td><code>actor</code> y <code>show</code></td>
+</tr>
+<tr>
+<td>caminar, visto desde arriba</td>
+<td><code>walk</code></td>
+</tr>
+<tr>
+<td>correr y saltar</td>
+<td><code>run_and_jump</code></td>
+</tr>
+<tr>
+<td>manejar un auto o una nave</td>
+<td><code>steer</code></td>
+</tr>
+<tr>
+<td>paredes</td>
+<td><code>walls</code></td>
+</tr>
+<tr>
+<td>un mundo por pantallas</td>
+<td><code>camera_room</code></td>
+</tr>
+<tr>
+<td>un nivel largo</td>
+<td><code>camera_follow</code></td>
+</tr>
+<tr>
+<td>un camino infinito</td>
+<td><code>scroll_map</code>, <code>add_ahead</code> y <code>pass_by</code></td>
+</tr>
+<tr>
+<td>juntar cosas</td>
+<td><code>take</code></td>
+</tr>
+<tr>
+<td>enemigos</td>
+<td><code>spawn</code>, <code>patrol</code>, <code>chase</code> y <code>stomp</code></td>
+</tr>
+<tr>
+<td>saber si dos cosas chocan</td>
+<td><code>touching</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="functions-personajes">Personajes</h2>
+<h3 id="functions-actor">actor(x, y)</h3>
+<p>Crea algo que vive en el juego, en el punto <code>x</code>, <code>y</code>.</p>
+<div class="code"><pre><code><span class="n">hero</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">16</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="n">sprite</span><span class="o">=</span><span class="s2">&quot;hero&quot;</span><span class="p">)</span>
+<span class="n">ball</span> <span class="o">=</span> <span class="bi">actor</span><span class="p">(</span><span class="mi">80</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">dy</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+</code></pre></div><h3 id="functions-show">show(it)</h3>
+<p>Dibuja un actor, o todos los de una lista. Mira hacia donde camina. Con <code>hero.pics = 3</code> usa tres dibujos (uno al lado
+del otro en la hoja) y mueve las piernas.</p>
+<p>Si hay un dibujo <code>hero_up</code> y otro <code>hero_down</code>, los usa cuando <code>walk</code> lo lleva hacia arriba o hacia abajo. Si hay un
+<code>hero_jump</code>, lo usa cuando <code>run_and_jump</code> lo tiene en el aire.</p>
+<div class="code"><pre><code><span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+<span class="bi">show</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>
+</code></pre></div><h3 id="functions-walk">walk(it, speed=1)</h3>
+<p>Camina hacia donde apunta la palanca. Las paredes lo detienen.</p>
+<div class="code"><pre><code><span class="bi">walk</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+<span class="bi">walk</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>  <span class="c1"># más rápido</span>
+</code></pre></div><h3 id="functions-steer">steer(it, speed=2)</h3>
+<p>Maneja con la palanca, sin darse vuelta y sin salir de la pantalla. Para autos y naves.</p>
+<div class="code"><pre><code><span class="bi">steer</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="mi">3</span><span class="p">)</span>
+</code></pre></div><h3 id="functions-keep-in">keep_in(it, x, y, w, h)</h3>
+<p>No deja salir a un actor de un rectángulo: empieza en <code>x</code>, <code>y</code>, mide <code>w</code> de ancho y <code>h</code> de alto.</p>
+<div class="code"><pre><code><span class="bi">keep_in</span><span class="p">(</span><span class="n">car</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">56</span><span class="p">,</span> <span class="mi">130</span><span class="p">,</span> <span class="mi">60</span><span class="p">)</span>
+</code></pre></div><h3 id="functions-touching">touching(it, other)</h3>
+<p>¿Se tocan? <code>other</code> puede ser un actor, una lista o el <strong>nombre</strong> de un dibujo del mapa. Contesta lo que tocó, o <code>None</code>
+si nada.</p>
+<div class="code"><pre><code><span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
+    <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;lose&quot;</span><span class="p">)</span>
+<span class="k">if</span> <span class="bi">touching</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;door&quot;</span><span class="p">):</span>
+    <span class="bi">scene</span><span class="p">(</span><span class="s2">&quot;win&quot;</span><span class="p">)</span>
+</code></pre></div><h3 id="functions-take">take(it, other)</h3>
+<p>Igual que <code>touching</code>, pero lo que tocó <strong>desaparece</strong> del mapa o de la lista.</p>
+<div class="code"><pre><code><span class="k">if</span> <span class="bi">take</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="s2">&quot;coin&quot;</span><span class="p">):</span>
+    <span class="n">coins</span> <span class="o">+=</span> <span class="mi">1</span>
+</code></pre></div><h3 id="functions-patrol">patrol(them)</h3>
+<p>Los enemigos van y vienen. Se dan vuelta en las paredes, en los hoyos y al final de la sala. Necesitan velocidad:
+<code>dx</code> hacia los lados, <code>dy</code> hacia arriba y abajo.</p>
+<div class="code"><pre><code><span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mf">0.5</span><span class="p">)</span>
+<span class="bi">patrol</span><span class="p">(</span><span class="n">slimes</span><span class="p">)</span>  <span class="c1"># en update</span>
+</code></pre></div><h3 id="functions-chase">chase(them, other, speed=0.5)</h3>
+<p>Los enemigos persiguen a alguien. En un juego con salas, solo si están en la misma.</p>
+<div class="code"><pre><code><span class="bi">chase</span><span class="p">(</span><span class="n">ghosts</span><span class="p">,</span> <span class="n">hero</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">)</span>
+</code></pre></div><h2 id="functions-plataformas">Plataformas</h2>
+<h3 id="functions-run-and-jump">run_and_jump(it, speed=1.5, jump=4.5, jumps=1)</h3>
+<p>El héroe de un juego de saltos: corre con la palanca, salta con A y cae solo.</p>
+<div class="code"><pre><code><span class="bi">run_and_jump</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+<span class="bi">run_and_jump</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">jumps</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>  <span class="c1"># doble salto</span>
+</code></pre></div><p>Después de llamarla, <code>hero.on_ground</code> es <code>True</code> si está en el suelo.</p>
+<h3 id="functions-stomp">stomp(it, enemies)</h3>
+<p>¿Cayó encima de un enemigo de la lista? El enemigo se va y el héroe rebota. Llámala <strong>antes</strong> de <code>touching</code>.</p>
+<div class="code"><pre><code><span class="k">if</span> <span class="bi">stomp</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="n">slimes</span><span class="p">):</span>
+    <span class="n">coins</span> <span class="o">+=</span> <span class="mi">5</span>
+</code></pre></div><h2 id="functions-el-mundo">El mundo</h2>
+<h3 id="functions-walls">walls(*names)</h3>
+<p>Estos dibujos son paredes. Se llama una vez, al comenzar.</p>
+<div class="code"><pre><code><span class="bi">walls</span><span class="p">(</span><span class="s2">&quot;tree&quot;</span><span class="p">,</span> <span class="s2">&quot;wall&quot;</span><span class="p">,</span> <span class="s2">&quot;water&quot;</span><span class="p">)</span>
+</code></pre></div><p>En el editor de dibujos también puedes encender la primera casilla de abajo a la derecha, en cada cuadrado de 8 de la
+pared: hace lo mismo.</p>
+<h3 id="functions-spawn">spawn(name)</h3>
+<p>Despierta lo que pusiste en el mapa: saca todos los <code>name</code> y devuelve una lista con un actor en el lugar de cada uno.</p>
+<div class="code"><pre><code><span class="n">slimes</span> <span class="o">=</span> <span class="bi">spawn</span><span class="p">(</span><span class="s2">&quot;slime&quot;</span><span class="p">,</span> <span class="n">dx</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="n">pics</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
+</code></pre></div><h3 id="functions-camera-follow">camera_follow(it)</h3>
+<p>La cámara sigue al actor y se detiene donde termina el mapa. Va en <code>draw()</code>, antes de <code>mapdraw()</code>.</p>
+<div class="code"><pre><code><span class="bi">camera_follow</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+<span class="bi">mapdraw</span><span class="p">()</span>
+<span class="bi">show</span><span class="p">(</span><span class="n">hero</span><span class="p">)</span>
+<span class="bi">camera</span><span class="p">()</span>  <span class="c1"># al comienzo, para el puntaje</span>
+</code></pre></div><h3 id="functions-camera-room">camera_room(it, bar=0)</h3>
+<p>La cámara muestra la sala del actor y se desliza a la siguiente cuando sale. <code>bar</code> son los píxeles que quedan libres
+arriba. Mientras se desliza, todos esperan.</p>
+<div class="code"><pre><code><span class="bi">camera_room</span><span class="p">(</span><span class="n">hero</span><span class="p">,</span> <span class="mi">8</span><span class="p">)</span>
+</code></pre></div><h3 id="functions-room">room()</h3>
+<p>En qué sala estás: <code>(columna, fila)</code>. La primera es <code>(0, 0)</code>.</p>
+<div class="code"><pre><code><span class="k">if</span> <span class="bi">room</span><span class="p">()</span> <span class="o">==</span> <span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">1</span><span class="p">):</span>
+    <span class="bi">text</span><span class="p">(</span><span class="s2">&quot;el lago&quot;</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+</code></pre></div><h3 id="functions-scroll-map">scroll_map(distance, first=0, rows=None)</h3>
+<p>Dibuja el mapa corrido <code>distance</code> píxeles y lo repite para siempre. Con <code>first</code> y <code>rows</code>, solo esas filas.</p>
+<div class="code"><pre><code><span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span> <span class="o">/</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>  <span class="c1"># edificios</span>
+<span class="bi">scroll_map</span><span class="p">(</span><span class="n">distance</span><span class="p">,</span> <span class="mi">5</span><span class="p">)</span>  <span class="c1"># el camino</span>
+</code></pre></div><h3 id="functions-add-ahead">add_ahead(things, names, lanes, gap=60)</h3>
+<p>Pone algo nuevo a la derecha, fuera de la pantalla: un dibujo de <code>names</code>, a una altura de <code>lanes</code>. Se llama en cada
+vuelta; ella sola espera a que haya <code>gap</code> píxeles libres.</p>
+<div class="code"><pre><code><span class="bi">add_ahead</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="p">[</span><span class="s2">&quot;rock&quot;</span><span class="p">,</span> <span class="s2">&quot;coin&quot;</span><span class="p">],</span> <span class="p">(</span><span class="mi">60</span><span class="p">,</span> <span class="mi">76</span><span class="p">),</span> <span class="mi">50</span><span class="p">)</span>
+</code></pre></div><h3 id="functions-pass-by">pass_by(things, speed)</h3>
+<p>Mueve la lista hacia la izquierda. Los que salen de la pantalla se van. Contesta cuántos se fueron.</p>
+<div class="code"><pre><code><span class="n">score</span> <span class="o">+=</span> <span class="bi">pass_by</span><span class="p">(</span><span class="n">things</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+</code></pre></div><h2 id="functions-las-de-siempre">Las de siempre</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cls(NAVY)</code></td>
+<td>Pinta toda la pantalla</td>
+</tr>
+<tr>
+<td><code>text(&quot;hola&quot;, x, y, WHITE)</code></td>
+<td>Escribe</td>
+</tr>
+<tr>
+<td><code>text_center(&quot;hola&quot;, y, YELLOW, 2)</code></td>
+<td>Escribe al centro, con sombra; el 2 es el doble de grande</td>
+</tr>
+<tr>
+<td><code>rectf(x, y, w, h, RED)</code></td>
+<td>Rectángulo pintado. <code>rect</code> es solo el borde</td>
+</tr>
+<tr>
+<td><code>circf(x, y, r, RED)</code></td>
+<td>Círculo pintado. <code>circ</code> es solo el borde</td>
+</tr>
+<tr>
+<td><code>spr(&quot;hero&quot;, x, y)</code></td>
+<td>Dibuja un sprite sin hacer un actor</td>
+</tr>
+<tr>
+<td><code>move(it)</code></td>
+<td>Mueve un actor según su <code>dx</code> y su <code>dy</code></td>
+</tr>
+<tr>
+<td><code>mapdraw()</code></td>
+<td>Dibuja el mapa</td>
+</tr>
+<tr>
+<td><code>map_load(&quot;cave&quot;)</code></td>
+<td>Cambia de mapa. <code>map_load()</code> trae el primero, como nuevo</td>
+</tr>
+<tr>
+<td><code>btn(A)</code></td>
+<td>¿Está apretado el botón? También <code>B</code>, <code>LEFT</code>, <code>RIGHT</code>, <code>UP</code> y <code>DOWN</code></td>
+</tr>
+<tr>
+<td><code>btnp(A)</code></td>
+<td>¿Se apretó justo ahora? Vale una sola vez</td>
+</tr>
+<tr>
+<td><code>note(&quot;C4&quot;)</code></td>
+<td>Toca una nota: la letra va de la A a la G y el número es qué tan aguda</td>
+</tr>
+<tr>
+<td><code>sfx(&quot;A1&quot;)</code>, <code>music()</code></td>
+<td>Los sonidos y la música que hiciste en el editor</td>
+</tr>
+<tr>
+<td><code>scene(&quot;play&quot;)</code></td>
+<td>Cambia de escena</td>
+</tr>
+<tr>
+<td><code>scene_frame()</code></td>
+<td>Vueltas desde que empezó la escena</td>
+</tr>
+<tr>
+<td><code>anim(6)</code></td>
+<td>Da 0 y 1, cambiando cada 6 vueltas: para animar y parpadear</td>
+</tr>
+<tr>
+<td><code>pal(RED, BLUE)</code></td>
+<td>Desde ahora, el rojo de los sprites se ve azul. <code>pal()</code> lo deshace</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Colores:</strong> <code>BLACK</code>, <code>WHITE</code>, <code>RED</code>, <code>ORANGE</code>, <code>YELLOW</code>, <code>GREEN</code>, <code>DARK_GREEN</code>, <code>SKY</code>, <code>BLUE</code>, <code>NAVY</code>, <code>PURPLE</code>,
+<code>PINK</code>, <code>BROWN</code>, <code>SAND</code>, <code>LIGHT_GREY</code> y <code>DARK_GREY</code>.</p>
+<a class="next" href="#help">Sigue: Si algo falla</a></section>
+<section id="help">
+<h1>Si algo falla</h1>
+<p>Los errores son normales: a los programadores les pasan todos los días. Cuando el juego falla, la consola te deja en
+la línea del problema.</p>
+<h2 id="help-mensajes-de-error">Mensajes de error</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Dice</th>
+<th>Qué pasó</th>
+<th>Cómo se arregla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>no sprite is called 'hero'</code></td>
+<td>No hay un dibujo con ese nombre</td>
+<td>Ponle el nombre en el editor de dibujos, escrito igual</td>
+</tr>
+<tr>
+<td><code>name 'coins' isn't defined</code></td>
+<td>Usaste una caja que no existe</td>
+<td>Créala arriba: <code>coins = 0</code>. Revisa las letras</td>
+</tr>
+<tr>
+<td><code>local variable referenced before assignment</code></td>
+<td>Cambiaste una variable sin avisar</td>
+<td>Agrega <code>global coins</code> al comienzo de la función</td>
+</tr>
+<tr>
+<td><code>invalid syntax</code></td>
+<td>Falta algo: un <code>:</code>, un paréntesis o una comilla</td>
+<td>Mira esa línea y la de arriba</td>
+</tr>
+<tr>
+<td><code>unexpected indent</code></td>
+<td>Los espacios del comienzo no calzan</td>
+<td>Usa Tab: cuatro espacios dentro de <code>def</code> o <code>if</code></td>
+</tr>
+<tr>
+<td><code>there is no update_play() and no draw_play()</code></td>
+<td>Cambiaste a una escena que no tiene funciones</td>
+<td>Escribe una de las dos</td>
+</tr>
+<tr>
+<td><code>there is no map called 'cave'</code></td>
+<td>No hay un mapa con ese nombre</td>
+<td>Revisa el nombre de la pestaña en el editor de mapas</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="help-no-hay-error-pero">No hay error, pero…</h2>
+<div class="scroll"><table>
+<thead>
+<tr>
+<th>Qué ves</th>
+<th>Prueba esto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El héroe atraviesa las paredes</td>
+<td>¿Está ese dibujo en <code>walls(...)</code>?</td>
+</tr>
+<tr>
+<td>El héroe cae para siempre</td>
+<td>El suelo tiene que estar en <code>walls(...)</code></td>
+</tr>
+<tr>
+<td>El héroe no se ve</td>
+<td>¿Llamas a <code>show(hero)</code> <strong>después</strong> de <code>mapdraw()</code>? ¿Está dentro del mapa?</td>
+</tr>
+<tr>
+<td>El puntaje se mueve con el mapa</td>
+<td>Falta <code>camera()</code> antes del texto</td>
+</tr>
+<tr>
+<td>Todo deja una mancha</td>
+<td>Falta <code>cls(...)</code> al comienzo de <code>draw()</code></td>
+</tr>
+<tr>
+<td>Los enemigos no se mueven</td>
+<td><code>spawn</code> necesita una velocidad: <code>dx=0.5</code>. ¿Llamas a <code>patrol</code> en <code>update()</code>?</td>
+</tr>
+<tr>
+<td>No aparece ningún enemigo</td>
+<td>¿Los pusiste en el mapa? ¿Tienen nombre?</td>
+</tr>
+<tr>
+<td>Las monedas no vuelven al jugar otra vez</td>
+<td>Llama a <code>map_load()</code> al empezar de nuevo</td>
+</tr>
+<tr>
+<td>Siempre pierdo al aplastar</td>
+<td><code>stomp</code> va <strong>antes</strong> que <code>touching</code></td>
+</tr>
+<tr>
+<td>La puerta se abre sin llave</td>
+<td><code>take(hero, &quot;gate&quot;)</code> tiene que ir con <code>keys &gt; 0 and</code> adelante</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="help-como-buscar-un-error">Cómo buscar un error</h2>
+<ol>
+<li>Lee el mensaje: dice la línea.</li>
+<li>Deshaz el último cambio. ¿Funciona? El error estaba ahí.</li>
+<li>Muestra el valor en la pantalla: <code>text(str(hero.x), 2, 10, WHITE)</code>.</li>
+<li>Cambia <strong>una</strong> cosa a la vez.</li>
+</ol>
+</section>
+</main>
+</div>
+<footer>BitOS, la consola para aprender a programar.</footer>
+<script>
+{
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const go=()=>{
+  const id=location.hash.slice(1)||'inicio',el=document.getElementById(id),page=el&&el.closest('main section')||$('#inicio');
+  all('main section').forEach(s=>s.classList.toggle('on',s===page));
+  all('nav .page').forEach(a=>a.hash==='#'+page.id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  $('#hero').hidden=page.id!=='inicio';
+  if(el&&el!==page)el.scrollIntoView();else if(location.hash)scrollTo(0,0);
+};
+addEventListener('hashchange',go);go();
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+const heads=all('main h1,main h2,main h3').map(h=>({h,t:h.textContent,p:h.closest('section')}));
+$('#q').addEventListener('input',e=>{
+  const w=plain(e.target.value.trim()),box=$('#found');box.textContent='';
+  $('.pages').hidden=!!w;if(!w)return;
+  const hits=heads.filter(x=>plain(x.t).includes(w)).slice(0,12);
+  for(const x of hits){const a=document.createElement('a');a.href='#'+(x.h.id||x.p.id);a.textContent=x.t;a.onclick=()=>{e.target.value='';box.textContent='';$('.pages').hidden=false};box.append(a)}
+  if(!hits.length){const p=document.createElement('p');p.textContent='No encontré nada.';box.append(p)}
+});
+all('.code').forEach(c=>{
+  const b=document.createElement('button');b.textContent='Copiar';
+  b.onclick=()=>navigator.clipboard.writeText(c.querySelector('pre').textContent).then(()=>b.textContent='Copiado',()=>b.textContent='No se pudo').then(()=>setTimeout(()=>b.textContent='Copiar',1500));
+  c.append(b);
+});
+}
+</script>
+</body>
+</html>
